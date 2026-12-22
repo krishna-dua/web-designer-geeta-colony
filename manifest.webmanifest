@@ -3,8 +3,11 @@
   "short_name": "KD Web Design",
   "description": "SEO-ready websites for local businesses in Geeta Colony, Delhi 110031 & 110051.",
   "start_url": ".",
+  "scope": ".",
   "display": "browser",
   "background_color": "#090D0B",
   "theme_color": "#090D0B",
-  "icons": []
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
 }
