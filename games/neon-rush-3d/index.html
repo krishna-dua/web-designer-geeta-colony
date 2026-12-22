@@ -1,0 +1,1460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Neon Rush 3D — Web Designer Geeta Colony Game | Krishna Dua</title>
+<meta name="description" content="Play Neon Rush 3D free in your browser: a fast 3D car driving game with traffic bots, coins, ramps, time-trial & endless modes, mobile controls, and optional real multiplayer rooms. Made by Krishna Dua, web designer in Geeta Colony, Delhi.">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="Neon Rush 3D — Free 3D Car Game">
+<meta property="og:description" content="Drive, drift, collect coins and dodge traffic in a neon 3D city. Play free, no download. Multiplayer rooms supported when a server is configured.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070B14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2338E1FF'/%3E%3Ctext x='32' y='44' text-anchor='middle' font-family='Arial' font-weight='800' font-size='30' fill='%23070B14'%3ENR%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"Neon Rush 3D","description":"Free browser 3D car driving game with offline play, traffic bots, time trial and endless modes, and optional real multiplayer via WebSocket server.","url":"https://krishna-dua.github.io/web-designer-geeta-colony/games/neon-rush-3d/","author":{"@type":"Person","name":"Krishna Dua","url":"https://krishna-dua.github.io/krishna-dua-portfolio/"},"genre":["Racing","Arcade"],"gamePlatform":["Web Browser"],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}
+</script>
+<style>
+:root{
+  --bg:#070B14; --panel:rgba(13,20,38,.78); --panel2:rgba(10,16,30,.92);
+  --line:rgba(140,220,255,.22); --cyan:#38E1FF; --lime:#B6FF4D; --pink:#FF4D9D; --amber:#FFB84D; --red:#FF5964;
+  --text:#EEF6FF; --muted:#9FB3C8; --radius:20px;
+  --font:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font)}
+#gameCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:linear-gradient(180deg,rgba(56,225,255,.16),rgba(56,225,255,.05));color:var(--text);padding:13px 22px;border-radius:14px;font-size:15px;font-weight:700;letter-spacing:.02em;transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px -10px rgba(56,225,255,.55)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(135deg,#38E1FF,#2B8CFF);color:#04121F;border-color:transparent;box-shadow:0 8px 0 #155E9E,0 18px 34px -12px rgba(56,225,255,.6)}
+.btn.primary:hover{box-shadow:0 10px 0 #155E9E,0 22px 40px -12px rgba(56,225,255,.65)}
+.btn.primary:active{box-shadow:0 3px 0 #155E9E}
+.btn.lime{background:linear-gradient(135deg,#C6FF6B,#7ED321);color:#12260A;border-color:transparent;box-shadow:0 8px 0 #4C7A0F}
+.btn.lime:active{box-shadow:0 3px 0 #4C7A0F}
+.btn.pink{background:linear-gradient(135deg,#FF6BB3,#FF4D9D);color:#2B0718;border-color:transparent;box-shadow:0 8px 0 #9E245E}
+.btn.ghost{background:rgba(255,255,255,.05)}
+.btn.small{padding:9px 14px;font-size:13px;border-radius:11px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important}
+input[type=text],select{background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font-size:15px;width:100%;outline:none}
+input[type=text]:focus,select:focus{border-color:var(--cyan)}
+input[type=range]{width:100%;accent-color:var(--cyan)}
+.screen{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(900px 600px at 75% 15%,rgba(255,77,157,.14),transparent 60%),radial-gradient(800px 560px at 15% 90%,rgba(56,225,255,.16),transparent 60%),rgba(4,7,14,.55);backdrop-filter:blur(3px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:26px;width:min(480px,100%);max-height:92vh;overflow-y:auto;box-shadow:0 40px 90px -30px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.1);animation:pop .35s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.logo{font-size:15px;letter-spacing:.35em;font-weight:800;color:var(--cyan);text-transform:uppercase;text-align:center}
+h1.title{font-size:clamp(38px,8vw,58px);line-height:.95;text-align:center;letter-spacing:-.03em;margin:6px 0 4px;font-weight:900}
+h1.title .g{background:linear-gradient(90deg,var(--cyan),var(--lime),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{text-align:center;color:var(--muted);font-size:14px;margin-bottom:20px}
+.menu-list{display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2.card-title{font-size:24px;letter-spacing:-.02em;margin-bottom:6px}
+.sub{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:16px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.kbd{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-bottom-width:3px;border-radius:7px;padding:1px 8px;font-size:12px;font-weight:700}
+.ctrl-grid{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;align-items:center}
+.statusbox{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--muted);margin:12px 0}
+.statusbox b{color:var(--text)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--red);margin-right:7px;vertical-align:middle}
+.dot.on{background:#5BE37D;box-shadow:0 0 10px #5BE37D}
+.roomcode{font-size:30px;font-weight:900;letter-spacing:.25em;text-align:center;color:var(--lime);background:rgba(182,255,77,.08);border:1px dashed rgba(182,255,77,.45);border-radius:14px;padding:10px;margin:10px 0}
+.playerlist{list-style:none;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.playerlist li{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;font-size:14px}
+.ready{font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--muted)}
+.ready.yes{background:rgba(91,227,125,.2);color:#7DF0A0}
+.spinner{width:44px;height:44px;margin:14px auto;border-radius:50%;border:4px solid rgba(56,225,255,.2);border-top-color:var(--cyan);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigcount{font-size:84px;font-weight:900;text-align:center;color:var(--lime);text-shadow:0 0 40px rgba(182,255,77,.5);animation:pop .3s ease}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:20;pointer-events:none;font-family:var(--font)}
+.hud-top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hud-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 16px;backdrop-filter:blur(8px);min-width:118px}
+.hud-box small{display:block;font-size:9px;letter-spacing:.18em;font-weight:800;color:var(--muted);text-transform:uppercase}
+.hud-box .v{font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.hud-center{display:flex;flex-direction:column;align-items:center;gap:8px}
+#timerBox{font-size:26px;font-weight:900;min-width:110px;text-align:center}
+#timerBox.low{color:var(--red);animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.45}}
+#healthWrap{width:min(300px,44vw)}
+#healthBar{height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px}
+#healthFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--lime),#5BE37D);transition:width .25s}
+#healthFill.hurt{background:linear-gradient(90deg,var(--amber),var(--red))}
+.speedo{position:absolute;right:12px;bottom:12px;text-align:right;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 18px;backdrop-filter:blur(8px)}
+.speedo .num{font-size:40px;font-weight:900;line-height:.95;letter-spacing:-.03em}
+.speedo small{font-size:10px;letter-spacing:.2em;color:var(--muted);font-weight:800}
+#boostBar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden;width:150px}
+#boostFill{height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--pink))}
+#minimap{position:absolute;left:12px;bottom:12px;width:132px;height:132px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+#centerMsg{position:absolute;top:22%;left:0;right:0;text-align:center;font-size:clamp(22px,5vw,40px);font-weight:900;letter-spacing:.02em;text-shadow:0 4px 24px rgba(0,0,0,.6);opacity:0;transition:opacity .25s}
+#centerMsg.show{opacity:1}
+.hud-btns{position:absolute;top:76px;right:12px;display:flex;gap:8px;pointer-events:auto}
+.iconbtn{width:44px;height:44px;border-radius:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:18px;font-weight:800}
+.iconbtn:hover{background:rgba(56,225,255,.18)}
+#scoreBtnList{position:absolute;top:76px;left:12px;pointer-events:auto}
+/* ---------- Touch controls ---------- */
+#touchUI{position:fixed;inset:0;z-index:30;pointer-events:none;display:none}
+body.touch #touchUI{display:block}
+#joyBase{position:absolute;left:18px;bottom:170px;width:118px;height:118px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);pointer-events:auto;touch-action:none}
+#joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,#7DF0FF,#2B8CFF);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.touch-btns{position:absolute;right:14px;bottom:150px;display:grid;grid-template-columns:64px 64px;gap:10px;pointer-events:auto}
+.tbtn{width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:900;font-size:11px;letter-spacing:.04em;touch-action:none}
+.tbtn:active{background:rgba(56,225,255,.35)}
+.tbtn.go{background:rgba(91,227,125,.25);border-color:rgba(91,227,125,.6)}
+.tbtn.stop{background:rgba(255,89,100,.22);border-color:rgba(255,89,100,.55)}
+/* ---------- Loading / errors ---------- */
+#loading{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
+#loading .bar{width:min(320px,80vw);height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+#loading .bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:99px;animation:load 1.1s ease-in-out infinite alternate}
+@keyframes load{from{transform:translateX(-60%)}to{transform:translateX(220%)}}
+#errorBox{position:fixed;inset:auto 12px 12px 12px;z-index:90;background:#3A1220;border:1px solid #FF5964;color:#FFE3E6;border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.5}
+.footer-note{position:fixed;right:12px;bottom:12px;z-index:15;font-size:11px;color:rgba(238,246,255,.5);pointer-events:none}
+@media (max-width:640px){
+  .hud-box{min-width:92px;padding:8px 12px}.hud-box .v{font-size:19px}
+  #timerBox{font-size:20px;min-width:86px}
+  .speedo .num{font-size:30px}.speedo{bottom:118px;padding:9px 13px}
+  #boostBar{width:104px}
+  #minimap{width:96px;height:96px;bottom:118px}
+  #healthWrap{display:none}
+  .card{padding:20px}
+}
+</style>
+</head>
+<body>
+<canvas id="gameCanvas" aria-label="Neon Rush 3D game world"></canvas>
+
+<div id="loading" role="status">
+  <div class="logo">Neon Rush 3D</div>
+  <div class="bar"><i></i></div>
+  <p class="sub" id="loadingTxt">Loading the city…</p>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden" aria-hidden="true">
+  <div class="hud-top">
+    <div class="hud-box"><small>Score</small><span class="v" id="hudScore">0</span></div>
+    <div class="hud-center">
+      <div class="hud-box" id="timerBox">∞</div>
+      <div class="hud-box" id="healthWrap"><small>Car health</small><div id="healthBar"><div id="healthFill"></div></div></div>
+    </div>
+    <div class="hud-box" style="text-align:right"><small>Coins</small><span class="v" id="hudCoins">🪙 0</span></div>
+  </div>
+  <div id="scoreBtnList"><button class="iconbtn" id="btnScores" aria-label="Leaderboard">🏆</button></div>
+  <div class="hud-btns">
+    <button class="iconbtn" id="btnPause" aria-label="Pause">⏸</button>
+    <button class="iconbtn" id="btnCam" aria-label="Change camera">📷</button>
+    <button class="iconbtn" id="btnSound" aria-label="Toggle sound">🔊</button>
+    <button class="iconbtn" id="btnFull" aria-label="Fullscreen">⛶</button>
+  </div>
+  <div id="centerMsg"></div>
+  <canvas id="minimap" width="132" height="132" aria-hidden="true"></canvas>
+  <div class="speedo"><div class="num" id="hudSpeed">0</div><small>KM/H</small><div id="boostBar"><div id="boostFill"></div></div></div>
+</div>
+
+<!-- Touch controls -->
+<div id="touchUI" aria-hidden="true">
+  <div id="joyBase"><div id="joyKnob"></div></div>
+  <div class="touch-btns">
+    <button class="tbtn go" id="tGas">GAS</button>
+    <button class="tbtn" id="tJump">JUMP</button>
+    <button class="tbtn stop" id="tBrake">BRAKE</button>
+    <button class="tbtn" id="tBoost">BOOST</button>
+  </div>
+</div>
+
+<!-- MAIN MENU -->
+<section class="screen" id="scrMenu">
+  <div class="card">
+    <div class="logo">Krishna Dua · Geeta Colony</div>
+    <h1 class="title">NEON <span class="g">RUSH 3D</span></h1>
+    <p class="tagline">Drive the neon city. Grab coins, hit ramps, dodge traffic — don’t wreck the car.</p>
+    <div class="field"><label for="playerName">Driver name</label><input type="text" id="playerName" maxlength="16" placeholder="Your name" autocomplete="off"></div>
+    <div class="field"><label for="modeSel">Game mode (offline)</label>
+      <select id="modeSel"><option value="endless">♾️ Endless — survive & score</option><option value="trial">⏱️ Time Trial — 90 seconds, max coins</option></select>
+    </div>
+    <div class="menu-list">
+      <button class="btn primary block" id="btnPlayOffline">🏁 Play Offline (bots)</button>
+      <button class="btn lime block" id="btnOnline">🌐 Play Online — Multiplayer</button>
+      <div class="row2">
+        <button class="btn ghost" id="btnHow">❓ How to Play</button>
+        <button class="btn ghost" id="btnSettings">⚙️ Settings</button>
+      </div>
+      <button class="btn ghost block" id="btnBest">🏆 Local Best Scores</button>
+    </div>
+    <div class="statusbox"><span class="dot" id="netDot"></span><span id="netStatus"><b>Multiplayer server:</b> not configured — offline play is ready. Host the included `server.js` and set `SERVER_URL` to go online.</span></div>
+  </div>
+</section>
+
+<!-- HOW TO -->
+<section class="screen hidden" id="scrHow"><div class="card">
+  <h2 class="card-title">How to play</h2>
+  <p class="sub">Collect 🪙 coins (+100), grab 🔧 repair kits, hit ramps for airtime bonuses. Crashing costs health — at 0, the run ends.</p>
+  <div class="ctrl-grid">
+    <span><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> / ↑↓←→</span><span>Drive & steer</span>
+    <span><span class="kbd">Space</span></span><span>Jump / hop</span>
+    <span><span class="kbd">Shift</span></span><span>Boost (drains meter)</span>
+    <span><span class="kbd">C</span></span><span>Camera: chase · cockpit · top</span>
+    <span><span class="kbd">Mouse drag</span></span><span>Look around (chase cam)</span>
+    <span><span class="kbd">Esc</span> / <span class="kbd">P</span></span><span>Pause</span>
+    <span>📱 Touch</span><span>Left joystick to steer/drive · GAS, BRAKE, JUMP, BOOST buttons</span>
+  </div>
+  <div class="statusbox">Traffic cars are <b>bots</b> (single-player AI). Real multiplayer needs the included WebSocket server — see README. No fake players are ever pretended to be real.</div>
+  <button class="btn primary block" data-back="menu">Back</button>
+</div></section>
+
+<!-- SETTINGS -->
+<section class="screen hidden" id="scrSettings"><div class="card">
+  <h2 class="card-title">Settings</h2>
+  <div class="field"><label for="setQuality">Graphics quality</label><select id="setQuality"><option value="high">High — shadows + full resolution</option><option value="medium" selected>Medium — balanced (recommended)</option><option value="low">Low — fast on old phones</option></select></div>
+  <div class="field"><label for="setCam">Camera</label><select id="setCam"><option value="chase">Chase cam</option><option value="cockpit">Cockpit (driver view)</option><option value="top">Top-down</option></select></div>
+  <div class="field"><label for="setVol">Volume — <span id="volVal">70%</span></label><input type="range" id="setVol" min="0" max="100" value="70"></div>
+  <div class="field"><label><input type="checkbox" id="setMute" style="width:auto"> Mute all sound</label></div>
+  <div class="field"><label><input type="checkbox" id="setMinimap" checked style="width:auto"> Show minimap</label></div>
+  <div class="field"><label for="setServer">Multiplayer server URL (WebSocket)</label><input type="text" id="setServer" placeholder="ws://localhost:3000"></div>
+  <button class="btn primary block" id="btnSaveSettings">Save</button>
+  <button class="btn ghost block" data-back="menu" style="margin-top:10px">Back</button>
+</div></section>
+
+<!-- BEST SCORES -->
+<section class="screen hidden" id="scrBest"><div class="card">
+  <h2 class="card-title">🏆 Local best scores</h2>
+  <p class="sub">Saved on this device only.</p>
+  <ol id="bestList" class="playerlist"></ol>
+  <button class="btn ghost block" id="btnClearBest">Clear scores</button>
+  <button class="btn primary block" data-back="menu" style="margin-top:10px">Back</button>
+</div></section>
+
+<!-- MATCHMAKING -->
+<section class="screen hidden" id="scrMatch"><div class="card">
+  <h2 class="card-title">Multiplayer</h2>
+  <p class="sub" id="matchSub">Connect to the game server to find a real match.</p>
+  <div class="statusbox"><span class="dot" id="mmDot"></span><span id="mmStatus">Not connected.</span></div>
+  <div class="spinner hidden" id="mmSpin"></div>
+  <div class="menu-list" id="mmButtons">
+    <button class="btn primary block" id="btnQuick">⚡ Quick Match</button>
+    <button class="btn lime block" id="btnCreateRoom">➕ Create Private Room</button>
+    <div class="row2">
+      <input type="text" id="roomCodeInput" maxlength="6" placeholder="ROOM CODE" style="text-transform:uppercase;text-align:center;font-weight:800;letter-spacing:.15em">
+      <button class="btn pink" id="btnJoinRoom">Join Room</button>
+    </div>
+    <button class="btn ghost block" id="btnMmCancel">Cancel / Back</button>
+  </div>
+</div></section>
+
+<!-- LOBBY -->
+<section class="screen hidden" id="scrLobby"><div class="card">
+  <h2 class="card-title">Lobby</h2>
+  <div class="sub">Private room — share the code with friends.</div>
+  <div>Room code</div><div class="roomcode" id="lobbyCode">------</div>
+  <ul class="playerlist" id="lobbyList"></ul>
+  <div class="statusbox" id="lobbyStatus">Waiting for players…</div>
+  <div class="menu-list">
+    <button class="btn lime block" id="btnReady">✅ Ready</button>
+    <button class="btn ghost block" id="btnLeaveLobby">Leave room</button>
+  </div>
+</div></section>
+
+<!-- COUNTDOWN -->
+<section class="screen hidden" id="scrCount" style="background:transparent;backdrop-filter:none;pointer-events:none"><div class="bigcount" id="countNum">3</div></section>
+
+<!-- PAUSE -->
+<section class="screen hidden" id="scrPause"><div class="card">
+  <h2 class="card-title">Paused</h2>
+  <div class="menu-list">
+    <button class="btn primary block" id="btnResume">▶ Resume</button>
+    <button class="btn ghost block" id="btnRestart">↻ Restart run</button>
+    <button class="btn ghost block" id="btnQuit">🚪 Quit to menu</button>
+  </div>
+</div></section>
+
+<!-- GAME OVER -->
+<section class="screen hidden" id="scrOver"><div class="card">
+  <h2 class="card-title" id="overTitle">Run over</h2>
+  <p class="sub" id="overSub"></p>
+  <ul class="playerlist" id="resultList"></ul>
+  <div class="menu-list">
+    <button class="btn primary block" id="btnAgain">↻ Play again</button>
+    <button class="btn ghost block" id="btnOverMenu">Main menu</button>
+  </div>
+</div></section>
+
+<div class="footer-note">Neon Rush 3D · by Krishna Dua</div>
+<div id="errorBox" class="hidden" role="alert"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+/* ============================================================
+   NEON RUSH 3D — single-file game
+   Sections: Config · Utils · Audio · Input · UIManager ·
+   SceneManager · PlayerController · Physics · Bots ·
+   Multiplayer · Matchmaking · GameManager · Boot
+   ============================================================ */
+const CONFIG = {
+  // Multiplayer backend (WebSocket). Run the included server.js, then set this.
+  // e.g. "ws://localhost:3000" locally, or "wss://your-server.example.com" in production.
+  SERVER_URL: localStorage.getItem('nr_server') || '',
+  WORLD: { roadHalfW: 14, blockX: 120, blockZ: 120 }, // drivable square, walls at edges
+  COLORS: { player: 0x38e1ff, bots: [0xff4d9d, 0xb6ff4d, 0xffb84d, 0xff5964, 0x9d7bff, 0x38ffb8] }
+};
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const rand = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2;
+function showError(msg) {
+  const b = $('errorBox'); b.textContent = msg; b.classList.remove('hidden');
+  console.error(msg);
+}
+function loadBest() { try { return JSON.parse(localStorage.getItem('nr_best') || '[]'); } catch (e) { return []; } }
+function saveBest(score, coins, mode, name) {
+  const list = loadBest();
+  list.push({ score, coins, mode, name: name || 'You', date: new Date().toISOString().slice(0, 10) });
+  list.sort((a, b) => b.score - a.score);
+  localStorage.setItem('nr_best', JSON.stringify(list.slice(0, 10)));
+}
+
+/* ---------------- AudioManager (procedural WebAudio) ---------------- */
+const AudioManager = {
+  ctx: null, master: null, engineOsc: null, engineGain: null, muted: false, volume: 0.7, musicTimer: null, musicStep: 0,
+  init() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : this.volume;
+      this.master.connect(this.ctx.destination);
+      // engine hum
+      this.engineOsc = this.ctx.createOscillator(); this.engineOsc.type = 'sawtooth'; this.engineOsc.frequency.value = 60;
+      const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420;
+      this.engineGain = this.ctx.createGain(); this.engineGain.gain.value = 0;
+      this.engineOsc.connect(f); f.connect(this.engineGain); this.engineGain.connect(this.master);
+      this.engineOsc.start();
+    } catch (e) { console.warn('Audio unavailable', e); }
+  },
+  setVolume(v) { this.volume = clamp(v, 0, 1); if (this.master) this.master.gain.value = this.muted ? 0 : this.volume; },
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.value = m ? 0 : this.volume; },
+  tone(freq, dur, type, vol, slideTo) {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+    g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + 0.02);
+  },
+  click() { this.tone(700, 0.08, 'square', 0.08); },
+  coin() { this.tone(990, 0.09, 'sine', 0.16); setTimeout(() => this.tone(1320, 0.14, 'sine', 0.16), 70); },
+  jump() { this.tone(300, 0.22, 'sine', 0.14, 640); },
+  crash() {
+    if (!this.ctx || this.muted) return;
+    const t = this.ctx.currentTime, len = this.ctx.sampleRate * 0.25, buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const s = this.ctx.createBufferSource(); s.buffer = buf;
+    const g = this.ctx.createGain(); g.gain.value = 0.3; s.connect(g); g.connect(this.master); s.start(t);
+    this.tone(120, 0.25, 'square', 0.18, 40);
+  },
+  count(final) { this.tone(final ? 880 : 440, final ? 0.35 : 0.15, 'square', 0.16); },
+  win() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'triangle', 0.16), i * 130)); },
+  lose() { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => this.tone(f, 0.3, 'triangle', 0.15), i * 150)); },
+  setEngine(speed01, on) {
+    if (!this.ctx || !this.engineOsc) return;
+    this.engineOsc.frequency.value = 55 + speed01 * 165;
+    this.engineGain.gain.value = on && !this.muted ? 0.05 + speed01 * 0.05 : 0;
+  },
+  startMusic() {
+    if (!this.ctx || this.musicTimer) return;
+    const bass = [55, 55, 82.4, 55, 65.4, 65.4, 98, 73.4];
+    this.musicTimer = setInterval(() => {
+      if (this.muted || Game.state !== 'playing') return;
+      this.tone(bass[this.musicStep % bass.length], 0.22, 'triangle', 0.07);
+      if (this.musicStep % 2 === 0) this.tone(220 * (1 + (this.musicStep % 4) * 0.25), 0.1, 'sine', 0.03);
+      this.musicStep++;
+    }, 300);
+  },
+  stopMusic() { if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; } }
+};
+
+/* ---------------- InputManager ---------------- */
+const InputManager = {
+  keys: {}, joy: { x: 0, y: 0, active: false }, touch: { gas: false, brake: false, jump: false, boost: false },
+  camDrag: { down: false, id: null, lx: 0, ly: 0, ox: 0, oy: 0 },
+  init() {
+    window.addEventListener('keydown', e => {
+      this.keys[e.code] = true;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+      if (e.code === 'Escape' || e.code === 'KeyP') Game.togglePause();
+      if (e.code === 'KeyC' && Game.state === 'playing') Game.cycleCamera();
+      if (e.code === 'Enter' && Game.state === 'menu') $('btnPlayOffline').click();
+    });
+    window.addEventListener('keyup', e => { this.keys[e.code] = false; });
+    window.addEventListener('blur', () => { this.keys = {}; this.touch = { gas: false, brake: false, jump: false, boost: false }; });
+    const cv = $('gameCanvas');
+    cv.addEventListener('pointerdown', e => {
+      if (!Game.isTouchDevice) { this.camDrag = { down: true, id: e.pointerId, lx: e.clientX, ly: e.clientY, ox: this.camDrag.ox, oy: this.camDrag.oy }; cv.setPointerCapture(e.pointerId); }
+    });
+    cv.addEventListener('pointermove', e => {
+      if (!this.camDrag.down || e.pointerId !== this.camDrag.id) return;
+      this.camDrag.ox += (e.clientX - this.camDrag.lx) * 0.005;
+      this.camDrag.oy += (e.clientY - this.camDrag.ly) * 0.004;
+      this.camDrag.lx = e.clientX; this.camDrag.ly = e.clientY;
+    });
+    const endDrag = e => { if (e.pointerId === this.camDrag.id) this.camDrag.down = false; };
+    cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+    this.initTouch();
+  },
+  initTouch() {
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) { Game.isTouchDevice = true; document.body.classList.add('touch'); }
+    const base = $('joyBase'), knob = $('joyKnob'); let joyId = null;
+    const setKnob = (dx, dy) => { knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`; };
+    base.addEventListener('pointerdown', e => { joyId = e.pointerId; base.setPointerCapture(joyId); move(e); });
+    const move = e => {
+      if (e.pointerId !== joyId) return;
+      const r = base.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const len = Math.hypot(dx, dy), max = r.width / 2 - 8;
+      if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+      setKnob(dx, dy); this.joy.x = dx / max; this.joy.y = dy / max; this.joy.active = true;
+    };
+    const reset = e => { if (e.pointerId === joyId) { joyId = null; this.joy = { x: 0, y: 0, active: false }; setKnob(0, 0); } };
+    base.addEventListener('pointermove', move); base.addEventListener('pointerup', reset); base.addEventListener('pointercancel', reset);
+    const bind = (id, prop) => {
+      const el = $(id);
+      el.addEventListener('pointerdown', e => { e.preventDefault(); this.touch[prop] = true; el.setPointerCapture(e.pointerId); });
+      const off = () => { this.touch[prop] = false; };
+      el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
+    };
+    bind('tGas', 'gas'); bind('tBrake', 'brake'); bind('tJump', 'jump'); bind('tBoost', 'boost');
+  },
+  axis() {
+    let throttle = 0, steer = 0, boost = false;
+    if (this.keys.KeyW || this.keys.ArrowUp || this.touch.gas) throttle += 1;
+    if (this.keys.KeyS || this.keys.ArrowDown || this.touch.brake) throttle -= 1;
+    if (this.keys.KeyA || this.keys.ArrowLeft) steer += 1;
+    if (this.keys.KeyD || this.keys.ArrowRight) steer -= 1;
+    if (this.joy.active) {
+      steer += -this.joy.x;
+      if (this.joy.y < -0.25) throttle += 1; else if (this.joy.y > 0.25) throttle -= 1;
+    }
+    boost = !!(this.keys.ShiftLeft || this.keys.ShiftRight || this.touch.boost);
+    const jump = !!(this.keys.Space || this.touch.jump);
+    return { throttle: clamp(throttle, -1, 1), steer: clamp(steer, -1, 1), boost, jump };
+  }
+};
+/* ---------------- UIManager ---------------- */
+const UIManager = {
+  screens: ['scrMenu', 'scrHow', 'scrSettings', 'scrBest', 'scrMatch', 'scrLobby', 'scrPause', 'scrOver'],
+  show(id) {
+    this.screens.forEach(s => $(s).classList.toggle('hidden', s !== id));
+    $('hud').classList.toggle('hidden', !(Game.state === 'playing' || Game.state === 'countdown' || Game.state === 'paused'));
+    $('touchUI').style.display = Game.isTouchDevice && (Game.state === 'playing') ? 'block' : '';
+  },
+  hideAll() { this.screens.forEach(s => $(s).classList.add('hidden')); },
+  centerMsg(txt, ms) {
+    const el = $('centerMsg'); el.textContent = txt; el.classList.add('show');
+    clearTimeout(this._cmT); this._cmT = setTimeout(() => el.classList.remove('show'), ms || 1600);
+  },
+  setHud(score, coins, speedKmh, health, timeLeft, mode, boost01) {
+    $('hudScore').textContent = Math.floor(score).toLocaleString();
+    $('hudCoins').textContent = '🪙 ' + coins;
+    $('hudSpeed').textContent = Math.abs(Math.round(speedKmh));
+    const hf = $('healthFill'); hf.style.width = clamp(health, 0, 100) + '%';
+    hf.classList.toggle('hurt', health < 35);
+    $('boostFill').style.width = clamp(boost01 * 100, 0, 100) + '%';
+    const tb = $('timerBox');
+    if (mode === 'trial') { const s = Math.max(0, Math.ceil(timeLeft)); tb.textContent = '⏱ ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); tb.classList.toggle('low', timeLeft <= 10); }
+    else { tb.textContent = '♾️'; tb.classList.remove('low'); }
+  },
+  renderBest() {
+    const list = loadBest(), el = $('bestList');
+    el.innerHTML = list.length ? list.map((r, i) =>
+      `<li><span>${i + 1}. ${escapeHtml(r.name)} <small style="color:var(--muted)">· ${r.mode}</small></span><b>${r.score.toLocaleString()}</b></li>`).join('')
+      : '<li><span>No scores yet — be the first!</span></li>';
+  },
+  renderLobby(players, localId) {
+    $('lobbyList').innerHTML = players.map(p =>
+      `<li><span>${escapeHtml(p.name)}${p.id === localId ? ' (you)' : ''}</span><span class="ready ${p.ready ? 'yes' : ''}">${p.ready ? 'READY' : 'NOT READY'}</span></li>`).join('');
+  },
+  renderResults(rows, title, sub) {
+    $('overTitle').textContent = title; $('overSub').textContent = sub || '';
+    $('resultList').innerHTML = rows.map((r, i) => `<li><span>${i + 1}. ${escapeHtml(r.name)}</span><b>${Math.floor(r.score).toLocaleString()}</b></li>`).join('');
+    this.show('scrOver');
+  }
+};
+function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+/* ---------------- SceneManager (world building) ---------------- */
+const SceneManager = {
+  scene: null, camera: null, renderer: null, mats: {}, geos: {},
+  init(canvas) {
+    if (typeof THREE === 'undefined') throw new Error('Three.js failed to load from CDN. Check your internet connection and reload.');
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x070b16);
+    this.scene.fog = new THREE.Fog(0x0a1020, 60, 220);
+    this.camera = new THREE.PerspectiveCamera(62, 1, 0.1, 500);
+    this.scene.add(new THREE.AmbientLight(0x8899bb, 0.38));
+    const sun = new THREE.DirectionalLight(0xbfd9ff, 0.72);
+    sun.position.set(40, 70, 30); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.camera.left = -90; sun.shadow.camera.right = 90; sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
+    this.scene.add(sun); this.sun = sun;
+    const hemi = new THREE.HemisphereLight(0x3a5a8a, 0x1a1428, 0.32); this.scene.add(hemi);
+    this.buildWorld();
+    this.resize();
+    window.addEventListener('resize', () => this.resize());
+  },
+  resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h; this.camera.updateProjectionMatrix();
+  },
+  mat(color, opts) {
+    const key = color + JSON.stringify(opts || {});
+    if (!this.mats[key]) this.mats[key] = new THREE.MeshStandardMaterial(Object.assign({ color, roughness: 0.85, metalness: 0.08 }, opts || {}));
+    return this.mats[key];
+  },
+  buildWorld() {
+    const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+    // ground / city base
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), this.mat(0x10182a, { roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06; ground.receiveShadow = true; this.scene.add(ground);
+    // outer drivable block: dark asphalt with neon edge
+    const block = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 24, H * 2 + 24), this.mat(0x1b2438, { roughness: 0.95 }));
+    block.rotation.x = -Math.PI / 2; block.position.y = 0.001; block.receiveShadow = true; this.scene.add(block);
+    // centre ring road markings: lane dashes along a rectangle loop
+    const dashGeo = new THREE.BoxGeometry(3, 0.04, 0.35);
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0x9be9ff });
+    const addDash = (x, z, ry) => { const d = new THREE.Mesh(dashGeo, dashMat); d.position.set(x, 0.03, z); d.rotation.y = ry; this.scene.add(d); };
+    for (let x = -W; x <= W; x += 6) { addDash(x, -CONFIG.WORLD.roadHalfW, 0); addDash(x, CONFIG.WORLD.roadHalfW, 0); }
+    for (let z = -H; z <= H; z += 6) { addDash(-CONFIG.WORLD.roadHalfW, z, Math.PI / 2); addDash(CONFIG.WORLD.roadHalfW, z, Math.PI / 2); }
+    // neon boundary walls (glowing) — also the collision bounds
+    const wallMat = new THREE.MeshBasicMaterial({ color: 0x38e1ff, transparent: true, opacity: 0.55 });
+    const mkWall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.2, 0.5), wallMat); m.position.set(x, 1.1, z); m.rotation.y = ry; this.scene.add(m); };
+    mkWall(W * 2 + 1, 0, -H - 1, 0); mkWall(W * 2 + 1, 0, H + 1, 0); mkWall(H * 2 + 1, -W - 1, 0, Math.PI / 2); mkWall(H * 2 + 1, W + 1, 0, Math.PI / 2);
+    // buildings (procedural boxes with emissive window texture)
+    const winTex = this.makeWindowTexture();
+    const bMats = [0x2a3550, 0x22304a, 0x322a4a, 0x1e3a44].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: 0xffca7a, emissiveMap: winTex, emissiveIntensity: 0.55 }));
+    const bGeo = new THREE.BoxGeometry(1, 1, 1);
+    this.colliders = [];
+    const putBuilding = (x, z) => {
+      const h = rand(12, 42), w = rand(9, 18), d = rand(9, 18);
+      const b = new THREE.Mesh(bGeo, bMats[Math.floor(Math.random() * bMats.length)]);
+      b.scale.set(w, h, d); b.position.set(x, h / 2, z); b.castShadow = true; b.receiveShadow = true;
+      this.scene.add(b); this.colliders.push({ x, z, r: Math.max(w, d) * 0.62 });
+    };
+    for (let i = 0; i < 90; i++) {
+      let x = rand(-260, 260), z = rand(-260, 260);
+      if (Math.abs(x) < W + 26 && Math.abs(z) < H + 26) continue; // keep playable block clear
+      putBuilding(x, z);
+    }
+    // inner props: cones / barriers / crates scattered on the block (colliders)
+    const coneGeo = new THREE.ConeGeometry(0.7, 1.6, 10), coneMat = this.mat(0xff7a2b, { emissive: 0x882200 });
+    const crateGeo = new THREE.BoxGeometry(2.2, 2.2, 2.2), crateMat = this.mat(0x8a6b46);
+    for (let i = 0; i < 26; i++) {
+      const x = rand(-W + 8, W - 8), z = rand(-H + 8, H - 8);
+      if (Math.abs(x) < 18 && Math.abs(z) < 18) continue;
+      if (i % 2 === 0) { const c = new THREE.Mesh(coneGeo, coneMat); c.position.set(x, 0.8, z); c.castShadow = true; this.scene.add(c); this.colliders.push({ x, z, r: 1.1, soft: true }); }
+      else { const c = new THREE.Mesh(crateGeo, crateMat); c.position.set(x, 1.1, z); c.rotation.y = rand(0, TAU); c.castShadow = true; this.scene.add(c); this.colliders.push({ x, z, r: 1.9 }); }
+    }
+    // ramps (drive up for airtime)
+    this.ramps = [];
+    const rampMat = this.mat(0xffb84d, { emissive: 0x664400 });
+    [[-40, -40, 0], [40, 40, Math.PI], [-40, 50, Math.PI / 2], [55, -55, -Math.PI / 2]].forEach(([x, z, ry]) => {
+      const g = new THREE.Group();
+      const wedge = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5, 9), rampMat);
+      wedge.position.y = 1.1; wedge.rotation.x = -0.42; wedge.castShadow = true; g.add(wedge);
+      g.position.set(x, 0, z); g.rotation.y = ry; this.scene.add(g);
+      this.ramps.push({ x, z, ry, r: 6 });
+    });
+    // street lights
+    const poleGeo = new THREE.CylinderGeometry(0.12, 0.16, 7, 6), poleMat = this.mat(0x555f6e, { metalness: 0.6, roughness: 0.4 });
+    const bulbGeo = new THREE.SphereGeometry(0.35, 10, 8), bulbMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0 });
+    for (let i = -3; i <= 3; i++) {
+      [[i * 36, -CONFIG.WORLD.roadHalfW - 3], [i * 36, CONFIG.WORLD.roadHalfW + 3]].forEach(([x, z]) => {
+        if (Math.abs(x) > W) return;
+        const p = new THREE.Mesh(poleGeo, poleMat); p.position.set(x, 3.5, z); this.scene.add(p);
+        const b = new THREE.Mesh(bulbGeo, bulbMat); b.position.set(x, 7.1, z); this.scene.add(b);
+      });
+    }
+    // stars + floating particles
+    const starGeo = new THREE.BufferGeometry(); const sp = [];
+    for (let i = 0; i < 500; i++) sp.push(rand(-320, 320), rand(60, 180), rand(-320, 320));
+    starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+    this.scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xaad4ff, size: 1.1, sizeAttenuation: false, transparent: true, opacity: 0.8 })));
+    // moon
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 16), new THREE.MeshBasicMaterial({ color: 0xdfeaff }));
+    moon.position.set(-140, 110, -220); this.scene.add(moon);
+  },
+  makeWindowTexture() {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256;
+    const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 128, 256);
+    for (let y = 6; y < 250; y += 14) for (let x = 6; x < 122; x += 14) {
+      if (Math.random() > 0.45) { g.fillStyle = Math.random() > 0.25 ? '#ffca7a' : '#9be9ff'; g.fillRect(x, y, 8, 9); }
+    }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+  }
+};
+/* ---------------- Car builder (procedural, reuses geometry) ---------------- */
+const carGeoCache = {};
+function carGeos() {
+  if (!carGeoCache.body) {
+    carGeoCache.body = new THREE.BoxGeometry(2.0, 0.55, 4.3);
+    carGeoCache.cabin = new THREE.BoxGeometry(1.7, 0.5, 2.1);
+    carGeoCache.wheel = new THREE.CylinderGeometry(0.42, 0.42, 0.34, 14);
+    carGeoCache.spoiler = new THREE.BoxGeometry(2.0, 0.12, 0.5);
+    carGeoCache.post = new THREE.BoxGeometry(0.12, 0.42, 0.12);
+    carGeoCache.head = new THREE.SphereGeometry(0.26, 10, 8);
+    carGeoCache.torso = new THREE.BoxGeometry(0.52, 0.62, 0.3);
+    carGeoCache.arm = new THREE.BoxGeometry(0.14, 0.14, 0.62);
+  }
+  return carGeoCache;
+}
+function buildCar(colorHex, nameLabel) {
+  const g = carGeos();
+  const car = new THREE.Group();
+  const paint = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.32, metalness: 0.55 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x141a24, roughness: 0.65, metalness: 0.3 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x9be9ff, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.75 });
+  const body = new THREE.Mesh(g.body, paint); body.position.y = 0.62; body.castShadow = true; car.add(body);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.34, 0.9), paint); nose.position.set(0, 0.5, 2.35); nose.castShadow = true; car.add(nose);
+  const cabin = new THREE.Mesh(g.cabin, glass); cabin.position.set(0, 1.12, -0.25); cabin.castShadow = true; car.add(cabin);
+  // driver person (visible in chase cam, arms on wheel)
+  const skin = new THREE.MeshStandardMaterial({ color: 0xe8b48c, roughness: 0.8 });
+  const shirt = new THREE.MeshStandardMaterial({ color: 0xff5964, roughness: 0.85 });
+  const driver = new THREE.Group();
+  const head = new THREE.Mesh(g.head, skin); head.position.y = 0.52; driver.add(head);
+  const torso = new THREE.Mesh(g.torso, shirt); torso.position.y = 0.05; driver.add(torso);
+  const armL = new THREE.Mesh(g.arm, skin); armL.position.set(-0.3, 0.18, 0.42); armL.rotation.x = -0.5; driver.add(armL);
+  const armR = new THREE.Mesh(g.arm, skin); armR.position.set(0.3, 0.18, 0.42); armR.rotation.x = -0.5; driver.add(armR);
+  driver.position.set(-0.32, 1.18, -0.55); car.add(driver); car.userData.driver = driver;
+  // spoiler
+  [-0.8, 0.8].forEach(x => { const p = new THREE.Mesh(g.post, dark); p.position.set(x, 1.05, -2.05); car.add(p); });
+  const sp = new THREE.Mesh(g.spoiler, dark); sp.position.set(0, 1.3, -2.05); sp.castShadow = true; car.add(sp);
+  // wheels
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0c0e12, roughness: 0.95 });
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0xc8d4e2, metalness: 0.8, roughness: 0.3 });
+  car.userData.wheels = [];
+  [[-1.0, 1.45], [1.0, 1.45], [-1.0, -1.45], [1.0, -1.45]].forEach(([x, z], i) => {
+    const pivot = new THREE.Group(); pivot.position.set(x, 0.42, z);
+    const w = new THREE.Mesh(g.wheel, wheelMat); w.rotation.z = Math.PI / 2; w.castShadow = true;
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.38, 10), hubMat); hub.rotation.z = Math.PI / 2;
+    pivot.add(w); pivot.add(hub);
+    if (i < 2) car.userData.wheels.push(pivot); else pivot.userData.rear = true;
+    car.add(pivot); (car.userData.allWheels = car.userData.allWheels || []).push(pivot);
+  });
+  // lights
+  const hl = new THREE.MeshBasicMaterial({ color: 0xfff2b8 }), tl = new THREE.MeshBasicMaterial({ color: 0xff3344 });
+  [-0.62, 0.62].forEach(x => { const h = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), hl); h.position.set(x, 0.62, 2.82); car.add(h); });
+  [-0.62, 0.62].forEach(x => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.08), tl); t.position.set(x, 0.68, -2.17); car.add(t); });
+  // underglow
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.1), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.3, depthWrite: false }));
+  glow.rotation.x = -Math.PI / 2; glow.position.y = 0.05; car.add(glow);
+  // name tag (remote players)
+  if (nameLabel) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const ctx = c.getContext('2d'); ctx.font = 'bold 34px Arial'; ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(8, 8, 240, 48, 14) : ctx.rect(8, 8, 240, 48); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(nameLabel.slice(0, 16), 128, 45);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthTest: false }));
+    spr.scale.set(3.4, 0.85, 1); spr.position.y = 2.5; car.add(spr);
+  }
+  car.userData.paint = paint;
+  return car;
+}
+
+/* ---------------- PlayerController + Physics ---------------- */
+const Player = {
+  mesh: null, pos: new THREE.Vector3(0, 0, 40), velY: 0, heading: Math.PI, speed: 0,
+  steerVis: 0, grounded: true, radius: 1.6,
+  reset() {
+    this.pos.set(rand(-30, 30), 0, 60); this.heading = Math.PI; this.speed = 0; this.velY = 0; this.grounded = true;
+    this.syncMesh(0);
+  },
+  syncMesh(dt) {
+    if (!this.mesh) return;
+    this.mesh.position.copy(this.pos);
+    this.mesh.rotation.set(0, this.heading, 0);
+    const spin = this.speed * dt * 2.2;
+    (this.mesh.userData.allWheels || []).forEach(w => { w.rotation.x += spin; });
+    (this.mesh.userData.wheels || []).forEach(w => { w.rotation.y = lerp(w.rotation.y, this.steerVis * 0.42, 0.18); });
+    // body roll / pitch for feel
+    this.mesh.rotation.z = lerp(this.mesh.rotation.z, -this.steerVis * clamp(Math.abs(this.speed) / 40, 0, 1) * 0.09, 0.12);
+    if (this.mesh.userData.driver) this.mesh.userData.driver.rotation.y = lerp(this.mesh.userData.driver.rotation.y, this.steerVis * 0.5, 0.15);
+  }
+};
+const Physics = {
+  // circle vs circle colliders; optional bounce + damage callback
+  collideCircle(entity, radius, colliders, onHit) {
+    for (const c of colliders) {
+      const dx = entity.x - c.x, dz = entity.z - c.z;
+      const rr = radius + c.r, d2 = dx * dx + dz * dz;
+      if (d2 < rr * rr && d2 > 0.0001) {
+        const d = Math.sqrt(d2), push = (rr - d) + 0.05;
+        const nx = dx / d, nz = dz / d;
+        entity.x += nx * push; entity.z += nz * push;
+        if (onHit) onHit(c, nx, nz);
+        return true;
+      }
+    }
+    return false;
+  }
+};
+
+/* ---------------- CameraController ---------------- */
+const CameraController = {
+  mode: 'chase', pos: new THREE.Vector3(0, 8, 55), look: new THREE.Vector3(),
+  _v1: new THREE.Vector3(), _v2: new THREE.Vector3(),
+  cycle() {
+    const order = ['chase', 'cockpit', 'top'];
+    this.mode = order[(order.indexOf(this.mode) + 1) % order.length];
+    InputManager.camDrag.ox = 0; InputManager.camDrag.oy = 0;
+    UIManager.centerMsg('📷 ' + this.mode.toUpperCase(), 900);
+    return this.mode;
+  },
+  update(dt, carPos, heading, speed01) {
+    const cam = SceneManager.camera;
+    const drag = InputManager.camDrag;
+    if (this.mode === 'cockpit') {
+      this._v1.set(Math.sin(heading) * -0.32 + Math.cos(heading) * 0, 1.55, Math.cos(heading) * 0); // placeholder, refined below
+      const fwdX = Math.sin(heading), fwdZ = Math.cos(heading);
+      const rightX = Math.cos(heading), rightZ = -Math.sin(heading);
+      this._v2.set(carPos.x + fwdX * -0.4 + rightX * -0.32, carPos.y + 1.62, carPos.z + fwdZ * -0.4 + rightZ * -0.32);
+      cam.position.lerp(this._v2, 1 - Math.pow(0.0001, dt));
+      this.look.set(carPos.x + fwdX * 12, carPos.y + 1.35, carPos.z + fwdZ * 12);
+      cam.lookAt(this.look);
+      return;
+    }
+    if (this.mode === 'top') {
+      this._v2.set(carPos.x, carPos.y + 46, carPos.z + 0.01);
+      cam.position.lerp(this._v2, 1 - Math.pow(0.001, dt));
+      cam.lookAt(carPos.x, carPos.y, carPos.z);
+      return;
+    }
+    // chase with drag orbit offset
+    const dist = 10.5 + speed01 * 2.5;
+    const baseYaw = heading + Math.PI + drag.ox;
+    const backX = Math.sin(baseYaw), backZ = Math.cos(baseYaw);
+    const height = 4.2 + clamp(drag.oy, -1, 1) * 3 + speed01 * 0.7;
+    this._v2.set(
+      carPos.x + backX * Math.cos(clamp(drag.oy, -0.6, 0.9)) * dist,
+      carPos.y + height,
+      carPos.z + backZ * Math.cos(clamp(drag.oy, -0.6, 0.9)) * dist
+    );
+    // keep camera above ground
+    if (this._v2.y < 1.2) this._v2.y = 1.2;
+    cam.position.lerp(this._v2, 1 - Math.pow(0.0005, dt));
+    this.look.lerp(this._v1.set(carPos.x + Math.sin(heading) * 4 * speed01, carPos.y + 1.4, carPos.z + Math.cos(heading) * 4 * speed01), 1 - Math.pow(0.0001, dt));
+    cam.lookAt(this.look);
+  }
+};
+/* ---------------- Pickups (coins + repairs) with pooling ---------------- */
+const Pickups = {
+  coins: [], repairs: [], coinGeo: null, repairGeo: null, coinMat: null, repairMat: null,
+  init(scene) {
+    this.coinGeo = new THREE.CylinderGeometry(0.85, 0.85, 0.18, 20);
+    this.coinMat = new THREE.MeshStandardMaterial({ color: 0xffc933, metalness: 0.85, roughness: 0.25, emissive: 0x6b4d00 });
+    this.repairGeo = new THREE.BoxGeometry(1.3, 1.3, 1.3);
+    this.repairMat = new THREE.MeshStandardMaterial({ color: 0x2fe37c, emissive: 0x0a5527, roughness: 0.5 });
+    const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+    for (let i = 0; i < 26; i++) {
+      const m = new THREE.Mesh(this.coinGeo, this.coinMat);
+      m.rotation.x = Math.PI / 2; m.castShadow = true; scene.add(m);
+      this.coins.push({ mesh: m, x: 0, z: 0, active: true, spin: rand(0, TAU) });
+      this.placeCoin(this.coins[i], W, H);
+    }
+    for (let i = 0; i < 5; i++) {
+      const m = new THREE.Mesh(this.repairGeo, this.repairMat); m.castShadow = true; scene.add(m);
+      this.repairs.push({ mesh: m, x: 0, z: 0, active: true });
+      this.placeRepair(this.repairs[i], W, H);
+    }
+  },
+  placeCoin(c, W, H) {
+    c.x = rand(-W + 6, W - 6); c.z = rand(-H + 6, H - 6); c.active = true;
+    c.mesh.visible = true; c.mesh.position.set(c.x, 1.15, c.z);
+  },
+  placeRepair(c, W, H) {
+    c.x = rand(-W + 10, W - 10); c.z = rand(-H + 10, H - 10); c.active = true;
+    c.mesh.visible = true; c.mesh.position.set(c.x, 1.1, c.z);
+  },
+  update(dt, playerPos, onCoin, onRepair) {
+    const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+    for (const c of this.coins) {
+      if (!c.active) continue;
+      c.spin += dt * 3.2;
+      c.mesh.rotation.y = c.spin;
+      c.mesh.position.y = 1.15 + Math.sin(c.spin * 1.4) * 0.22;
+      const dx = playerPos.x - c.x, dz = playerPos.z - c.z;
+      if (dx * dx + dz * dz < 6.5) { c.active = false; c.mesh.visible = false; onCoin(c); setTimeout(() => this.placeCoin(c, W, H), 2500); }
+    }
+    for (const r of this.repairs) {
+      if (!r.active) continue;
+      r.mesh.rotation.y += dt * 1.6; r.mesh.rotation.x += dt * 0.7;
+      r.mesh.position.y = 1.1 + Math.sin(r.mesh.rotation.y * 2) * 0.18;
+      const dx = playerPos.x - r.x, dz = playerPos.z - r.z;
+      if (dx * dx + dz * dz < 8) { r.active = false; r.mesh.visible = false; onRepair(r); setTimeout(() => this.placeRepair(r, W, H), 6000); }
+    }
+  }
+};
+
+/* ---------------- Traffic bots (single-player AI cars) ---------------- */
+const Bots = {
+  list: [],
+  init(scene) {
+    const colors = CONFIG.COLORS.bots;
+    for (let i = 0; i < 8; i++) {
+      const mesh = buildCar(colors[i % colors.length]);
+      scene.add(mesh);
+      this.list.push({
+        mesh, lane: i % 2 === 0 ? -CONFIG.WORLD.roadHalfW - 3.2 : CONFIG.WORLD.roadHalfW + 3.2, // loop rectangle lanes
+        t: Math.random(), speed: rand(0.008, 0.016), dir: i % 2 === 0 ? 1 : -1, wobble: rand(0, TAU)
+      });
+    }
+  },
+  // Drive bots around the rectangular loop road
+  update(dt, time) {
+    const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ, R = CONFIG.WORLD.roadHalfW;
+    const per = 2 * (2 * W + 2 * H); // one lap approx (rectangular path with lane offset applied per side)
+    for (const b of this.list) {
+      b.t = (b.t + b.speed * dt * b.dir + 1) % 1;
+      const d = b.t * per;
+      const side = Math.floor(d / ((W + H))) % 4, segLen = (side % 2 === 0 ? 2 * W : 2 * H);
+      const s = (d - Math.floor(d / (W + H)) * (W + H));
+      let x = 0, z = 0, ry = 0;
+      const off = b.lane;
+      if (side === 0) { x = -W + Math.min(s, 2 * W); z = -R + (off < 0 ? 0 : 0) - (off < 0 ? 3.2 : -3.2) * 0; z = -R; ry = Math.PI / 2; }
+      else if (side === 1) { x = W; z = -H + Math.min(s, 2 * H); z = -H + Math.min(s, 2 * H); ry = 0; }
+      else if (side === 2) { x = W - Math.min(s, 2 * W); z = H; ry = -Math.PI / 2; }
+      else { x = -W; z = H - Math.min(s, 2 * H); ry = Math.PI; }
+      // simpler robust param: use perimeter walk
+      const p = this.perimeterPoint(W, H, b.t, b.dir);
+      x = p.x; z = p.z; ry = p.ry;
+      if (b.dir < 0) ry += Math.PI;
+      const wob = Math.sin(time * 1.7 + b.wobble) * 0.35;
+      b.mesh.position.set(x + Math.cos(ry) * wob * 0.4, 0, z - Math.sin(ry) * wob * 0.4);
+      b.mesh.rotation.y = ry + Math.PI / 2 * 0; // car model forward = +Z, heading ry computed for +X convention below
+      b.mesh.rotation.y = p.heading;
+      const spin = b.speed * dt * 900;
+      (b.mesh.userData.allWheels || []).forEach(w => { w.rotation.x += spin * b.dir; });
+    }
+  },
+  perimeterPoint(W, H, t, dir) {
+    // rectangle from (-W,-H) clockwise; returns point + heading (car forward +Z => heading = atan2(dx,dz))
+    const pts = [[-W, -H], [W, -H], [W, H], [-W, H]];
+    const lens = [2 * W, 2 * H, 2 * W, 2 * H];
+    const total = 2 * (2 * W + 2 * H);
+    let d = ((t * total) % total + total) % total;
+    for (let i = 0; i < 4; i++) {
+      if (d <= lens[i]) {
+        const [x1, z1] = pts[i], [x2, z2] = pts[(i + 1) % 4];
+        const f = lens[i] === 0 ? 0 : d / lens[i];
+        const x = lerp(x1, x2, f), z = lerp(z1, z2, f);
+        const heading = Math.atan2(x2 - x1, z2 - z1);
+        return { x, z, heading, ry: heading };
+      }
+      d -= lens[i];
+    }
+    return { x: -W, z: -H, heading: 0, ry: 0 };
+  },
+  colliders() { return this.list.map(b => ({ x: b.mesh.position.x, z: b.mesh.position.z, r: 2.1, bot: b })); }
+};
+
+/* ---------------- Particle bursts (pooled) ---------------- */
+const Particles = {
+  bursts: [],
+  init(scene) {
+    this.scene = scene;
+    this.geo = new THREE.BufferGeometry();
+    this.mat = new THREE.PointsMaterial({ color: 0xffc933, size: 0.35, transparent: true, opacity: 0.95, depthWrite: false });
+  },
+  burst(pos, color) {
+    const n = 26, arr = new Float32Array(n * 3), vel = [];
+    for (let i = 0; i < n; i++) {
+      arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y + 1; arr[i * 3 + 2] = pos.z;
+      vel.push(new THREE.Vector3(rand(-1, 1), rand(0.4, 1), rand(-1, 1)).multiplyScalar(rand(3, 8)));
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+    const mat = this.mat.clone(); mat.color = new THREE.Color(color || 0xffc933);
+    const pts = new THREE.Points(geo, mat);
+    this.scene.add(pts);
+    this.bursts.push({ pts, vel, life: 0.7 });
+  },
+  update(dt) {
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const b = this.bursts[i]; b.life -= dt;
+      const p = b.pts.geometry.attributes.position.array;
+      for (let j = 0; j < b.vel.length; j++) {
+        p[j * 3] += b.vel[j].x * dt; p[j * 3 + 1] += b.vel[j].y * dt; p[j * 3 + 2] += b.vel[j].z * dt;
+        b.vel[j].y -= 9 * dt;
+      }
+      b.pts.geometry.attributes.position.needsUpdate = true;
+      b.pts.material.opacity = clamp(b.life / 0.7, 0, 1);
+      if (b.life <= 0) { this.scene.remove(b.pts); b.pts.geometry.dispose(); b.pts.material.dispose(); this.bursts.splice(i, 1); }
+    }
+  }
+};
+/* ---------------- MultiplayerManager (real WebSocket client) ----------------
+   Protocol (JSON over ws:// or wss://):
+   C→S {type:'hello',name} {type:'queue'} {type:'cancelQueue'}
+       {type:'createRoom'} {type:'joinRoom',code} {type:'leaveRoom'}
+       {type:'ready',ready} {type:'state',x,y,z,heading,speed,steer}
+       {type:'score',score,coins} {type:'ping',t}
+   S→C {type:'welcome',id} {type:'queue_status',text,position}
+       {type:'room_created',code} {type:'room_joined',code,players,isHost}
+       {type:'players',players:[{id,name,ready}]} {type:'match_start',startAt,mode}
+       {type:'state',id,x,y,z,heading,speed,steer} {type:'score',id,score,coins}
+       {type:'player_left',id} {type:'error',message} {type:'pong',t}
+   Until CONFIG.SERVER_URL points at a running backend (server.js), online
+   buttons report "server unavailable" — nothing is faked. */
+const MultiplayerManager = {
+  ws: null, id: null, connected: false, roomCode: null, isHost: false,
+  remotes: new Map(), // id -> {mesh, target:{pos,heading}, name, score, coins}
+  onPlayers: null, onMatchStart: null, onError: null, onConnect: null, onDisconnect: null,
+  _sendTimer: 0, _pingTimer: 0, _latency: 0,
+  scene: null,
+  init(scene) { this.scene = scene; window.addEventListener('beforeunload', () => this.disconnect()); },
+  url() { return (CONFIG.SERVER_URL || '').trim(); },
+  configured() { return /^wss?:\/\//i.test(this.url()); },
+  connect() {
+    return new Promise((resolve, reject) => {
+      if (!this.configured()) return reject(new Error('No multiplayer server configured. Set SERVER_URL (run server.js) or use Play Offline.'));
+      if (this.ws && this.connected) return resolve();
+      let settled = false;
+      try {
+        this.ws = new WebSocket(this.url());
+      } catch (e) { return reject(new Error('Invalid server URL: ' + this.url())); }
+      const fail = err => { if (!settled) { settled = true; reject(err); } };
+      const to = setTimeout(() => fail(new Error('Server connection timed out (5s). Is server.js running at ' + this.url() + '?')), 5000);
+      this.ws.onopen = () => {
+        clearTimeout(to); settled = true; this.connected = true;
+        this.send({ type: 'hello', name: Game.playerName() });
+        if (this.onConnect) this.onConnect();
+        resolve();
+      };
+      this.ws.onerror = () => { clearTimeout(to); fail(new Error('Could not connect to the multiplayer server at ' + this.url() + '.')); };
+      this.ws.onmessage = ev => this.handle(JSON.parse(ev.data));
+      this.ws.onclose = () => {
+        const was = this.connected; this.connected = false; this.id = this.id;
+        this.clearRemotes();
+        if (was && this.onDisconnect) this.onDisconnect();
+        fail(new Error('Connection closed.'));
+      };
+    });
+  },
+  disconnect() {
+    try { if (this.ws) this.ws.close(); } catch (e) {}
+    this.ws = null; this.connected = false; this.roomCode = null; this.isHost = false; this.clearRemotes();
+  },
+  send(obj) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(obj)); },
+  handle(m) {
+    if (!m || !m.type) return;
+    switch (m.type) {
+      case 'welcome': this.id = m.id; break;
+      case 'queue_status': MatchmakingManager.setStatus(m.text || 'Searching for a match…'); break;
+      case 'room_created': this.roomCode = m.code; this.isHost = true; MatchmakingManager.enterLobby(m.code, m.players || []); break;
+      case 'room_joined': this.roomCode = m.code; this.isHost = !!m.isHost; MatchmakingManager.enterLobby(m.code, m.players || []); break;
+      case 'players': if (this.onPlayers) this.onPlayers(m.players || []); break;
+      case 'match_start': if (this.onMatchStart) this.onMatchStart(m); break;
+      case 'state': this.upsertRemote(m); break;
+      case 'score': { const r = this.remotes.get(m.id); if (r) { r.score = m.score; r.coins = m.coins; } break; }
+      case 'player_left': this.removeRemote(m.id); if (this.onPlayers) this.onPlayers(m.players || []); break;
+      case 'pong': this._latency = Date.now() - m.t; break;
+      case 'error': if (this.onError) this.onError(m.message || 'Server error'); break;
+    }
+  },
+  upsertRemote(m) {
+    if (m.id === this.id) return;
+    let r = this.remotes.get(m.id);
+    if (!r) {
+      const mesh = buildCar(CONFIG.COLORS.bots[this.remotes.size % CONFIG.COLORS.bots.length], m.name || 'Player');
+      this.scene.add(mesh);
+      r = { mesh, name: m.name || 'Player', score: 0, coins: 0, tx: m.x, ty: m.y, tz: m.z, th: m.heading };
+      this.remotes.set(m.id, r);
+    }
+    r.tx = m.x; r.ty = m.y; r.tz = m.z; r.th = m.heading; r.speed = m.speed; r.steer = m.steer;
+  },
+  removeRemote(id) {
+    const r = this.remotes.get(id);
+    if (r) { this.scene.remove(r.mesh); this.remotes.delete(id); }
+  },
+  clearRemotes() { [...this.remotes.keys()].forEach(id => this.removeRemote(id)); },
+  scoreboardPlayers(localScore, localCoins) {
+    const rows = [{ name: Game.playerName() + ' (you)', score: localScore, coins: localCoins }];
+    this.remotes.forEach(r => rows.push({ name: r.name, score: r.score || 0, coins: r.coins || 0 }));
+    return rows.sort((a, b) => b.score - a.score);
+  },
+  tick(dt, carState) {
+    if (!this.connected) return;
+    this._sendTimer += dt; this._pingTimer += dt;
+    if (this._sendTimer >= 0.1) { // 10 Hz state sync, smoothed on receivers
+      this._sendTimer = 0;
+      this.send({ type: 'state', x: carState.pos.x, y: carState.pos.y, z: carState.pos.z, heading: carState.heading, speed: carState.speed, steer: carState.steerVis });
+      this.send({ type: 'score', score: Math.floor(Game.score), coins: Game.coins });
+    }
+    if (this._pingTimer >= 2) { this._pingTimer = 0; this.send({ type: 'ping', t: Date.now() }); }
+    // interpolate remotes toward last received state
+    const k = 1 - Math.pow(0.001, dt);
+    this.remotes.forEach(r => {
+      r.mesh.position.x = lerp(r.mesh.position.x, r.tx, k);
+      r.mesh.position.y = lerp(r.mesh.position.y, r.ty, k);
+      r.mesh.position.z = lerp(r.mesh.position.z, r.tz, k);
+      let dh = r.th - r.mesh.rotation.y;
+      while (dh > Math.PI) dh -= TAU; while (dh < -Math.PI) dh += TAU;
+      r.mesh.rotation.y += dh * k;
+    });
+  }
+};
+
+/* ---------------- MatchmakingManager ---------------- */
+const MatchmakingManager = {
+  state: 'idle', // idle | connecting | queue | lobby | starting
+  _timeout: null,
+  setStatus(txt, isErr) {
+    $('mmStatus').textContent = txt;
+    $('mmDot').className = 'dot' + (MultiplayerManager.connected ? ' on' : '');
+    $('mmStatus').style.color = isErr ? '#FFB3BA' : '';
+    $('mmSpin').classList.toggle('hidden', this.state !== 'queue' && this.state !== 'connecting');
+  },
+  async ensureConnected() {
+    this.state = 'connecting'; this.setStatus('Connecting to server…');
+    $('mmSpin').classList.remove('hidden');
+    await MultiplayerManager.connect(); // throws with a clear message if unavailable
+    this.setStatus('Connected ✓ — pick Quick Match or a private room.');
+  },
+  async quickMatch() {
+    try {
+      await this.ensureConnected();
+      this.state = 'queue';
+      MultiplayerManager.send({ type: 'queue' });
+      this.setStatus('Searching for a match…');
+      clearTimeout(this._timeout);
+      this._timeout = setTimeout(() => {
+        if (this.state === 'queue') { this.cancel('Matchmaking timed out — no players found. Try again or create a room.', true); }
+      }, 30000);
+    } catch (e) { this.state = 'idle'; this.setStatus(e.message, true); AudioManager.crash(); }
+  },
+  async createRoom() {
+    try {
+      await this.ensureConnected();
+      MultiplayerManager.send({ type: 'createRoom' });
+      this.setStatus('Creating room…');
+    } catch (e) { this.state = 'idle'; this.setStatus(e.message, true); }
+  },
+  async joinRoom(code) {
+    code = (code || '').trim().toUpperCase();
+    if (code.length < 4) { this.setStatus('Enter a valid room code (4–6 characters).', true); return; }
+    try {
+      await this.ensureConnected();
+      MultiplayerManager.send({ type: 'joinRoom', code });
+      this.setStatus('Joining room ' + code + '…');
+    } catch (e) { this.state = 'idle'; this.setStatus(e.message, true); }
+  },
+  enterLobby(code, players) {
+    this.state = 'lobby';
+    clearTimeout(this._timeout);
+    Game.state = 'lobby';
+    $('lobbyCode').textContent = code;
+    $('lobbyStatus').textContent = players.length >= 2 ? 'Share the code — when everyone is ready, the match starts!' : 'Waiting for players… share the code with friends.';
+    UIManager.renderLobby(players, MultiplayerManager.id);
+    UIManager.show('scrLobby');
+    AudioManager.click();
+  },
+  cancel(msg, isErr) {
+    clearTimeout(this._timeout);
+    try { MultiplayerManager.send({ type: 'cancelQueue' }); } catch (e) {}
+    this.state = 'idle';
+    if (Game.state === 'lobby' || Game.state === 'queue') Game.state = 'menu';
+    if (msg) this.setStatus(msg, isErr);
+    UIManager.show('scrMenu');
+    refreshNetStatus();
+  },
+  leaveLobby() {
+    MultiplayerManager.send({ type: 'leaveRoom' });
+    MultiplayerManager.roomCode = null;
+    this.cancel('Left the room. Back to menu.');
+  }
+};
+function refreshNetStatus() {
+  const on = MultiplayerManager.connected;
+  $('netDot').className = 'dot' + (on ? ' on' : '');
+  $('netStatus').innerHTML = on
+    ? '<b>Multiplayer server:</b> connected ✓ — Play Online is ready.'
+    : '<b>Multiplayer server:</b> not connected. Offline play works now; run the included <b>server.js</b> and set <b>SERVER_URL</b> to enable real online matches.';
+}
+/* ---------------- GameManager ---------------- */
+const Game = {
+  state: 'loading', // loading|menu|countdown|playing|paused|lobby|over
+  mode: 'endless', online: false,
+  score: 0, coins: 0, health: 100, boost: 1, timeLeft: 90, runTime: 0,
+  camMode: 'chase', isTouchDevice: false,
+  settings: { quality: 'medium', volume: 0.7, muted: false, minimap: true },
+  _crashCd: 0,
+  playerName() { return ($('playerName').value || '').trim() || localStorage.getItem('nr_name') || 'Driver'; },
+  applySettings() {
+    const q = this.settings.quality;
+    const pr = q === 'high' ? Math.min(devicePixelRatio || 1, 2) : q === 'medium' ? Math.min(devicePixelRatio || 1, 1.5) : 1;
+    SceneManager.renderer.setPixelRatio(pr);
+    SceneManager.renderer.shadowMap.enabled = q !== 'low';
+    if (SceneManager.sun) SceneManager.sun.castShadow = q === 'high';
+    AudioManager.setVolume(this.settings.volume);
+    AudioManager.setMuted(this.settings.muted);
+    $('minimap').style.display = this.settings.minimap ? '' : 'none';
+    $('btnSound').textContent = this.settings.muted ? '🔇' : '🔊';
+  },
+  startRun(online) {
+    this.online = !!online;
+    this.mode = online ? 'endless' : ($('modeSel').value || 'endless');
+    this.score = 0; this.coins = 0; this.health = 100; this.boost = 1; this.runTime = 0;
+    this.timeLeft = this.mode === 'trial' ? 90 : Infinity;
+    Player.reset();
+    CameraController.mode = this.settingsCam || 'chase';
+    CameraController.pos.set(Player.pos.x, 6, Player.pos.z + 14);
+    InputManager.camDrag.ox = 0; InputManager.camDrag.oy = 0;
+    this.state = 'countdown';
+    UIManager.hideAll(); $('hud').classList.remove('hidden');
+    $('touchUI').style.display = this.isTouchDevice ? 'block' : '';
+    this.countdown(3);
+    UIManager.setHud(0, 0, 0, 100, this.timeLeft, this.mode, 1);
+    AudioManager.init(); AudioManager.startMusic();
+    postToParent('gameStart', { mode: this.mode, online: this.online });
+  },
+  countdown(n) {
+    this.state = 'countdown';
+    UIManager.show('scrCount'); $('scrCount').classList.remove('hidden');
+    const el = $('countNum');
+    const step = () => {
+      if (this.state !== 'countdown') return;
+      if (n > 0) { el.textContent = n; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; AudioManager.count(false); n--; setTimeout(step, 850); }
+      else if (n === 0) { el.textContent = 'GO! 🚦'; AudioManager.count(true); n--; setTimeout(step, 650); }
+      else {
+        $('scrCount').classList.add('hidden');
+        this.state = 'playing';
+        UIManager.show(null);
+        UIManager.centerMsg(this.mode === 'trial' ? '⏱ 90 seconds — grab every coin!' : '🏁 Go!', 1400);
+        postToParent('playing', {});
+      }
+    };
+    step();
+  },
+  togglePause() {
+    if (this.state === 'playing') {
+      this.state = 'paused'; AudioManager.setEngine(0, false);
+      UIManager.show('scrPause'); $('hud').classList.remove('hidden');
+      postToParent('paused', {});
+    } else if (this.state === 'paused') {
+      this.state = 'playing'; UIManager.hideAll(); $('hud').classList.remove('hidden'); UIManager.show(null);
+      postToParent('resumed', {});
+    }
+  },
+  cycleCamera() { this.camMode = CameraController.cycle(); $('setCam').value = this.camMode; this.settingsCam = this.camMode; },
+  endRun(reason) {
+    if (this.state === 'over') return;
+    this.state = 'over';
+    AudioManager.setEngine(0, false); AudioManager.stopMusic();
+    const finalScore = Math.floor(this.score);
+    const isTrial = this.mode === 'trial';
+    if (this.online) AudioManager.win(); else if (this.health <= 0) AudioManager.lose(); else AudioManager.win();
+    if (!this.online) {
+      saveBest(finalScore, this.coins, isTrial ? 'Time Trial' : 'Endless', this.playerName());
+      UIManager.renderResults(
+        [{ name: this.playerName(), score: finalScore }],
+        isTrial ? '⏱ Time up!' : (this.health <= 0 ? '💥 Wrecked!' : 'Run over'),
+        `${reason || ''} Score ${finalScore.toLocaleString()} · 🪙 ${this.coins} · ${Math.round(this.runTime)}s driven`.trim()
+      );
+    } else {
+      const rows = MultiplayerManager.scoreboardPlayers(finalScore, this.coins);
+      const mine = rows[0] && rows[0].name === this.playerName() + ' (you)';
+      UIManager.renderResults(rows, mine ? '🏆 You win!' : 'Match over', reason || 'Final standings');
+    }
+    postToParent('gameOver', { score: finalScore, coins: this.coins, mode: this.mode, online: this.online });
+    try { MultiplayerManager.send({ type: 'match_end', score: finalScore, coins: this.coins }); } catch (e) {}
+  },
+  quitToMenu() {
+    this.state = 'menu';
+    AudioManager.setEngine(0, false); AudioManager.stopMusic();
+    if (this.online) { try { MultiplayerManager.send({ type: 'leaveRoom' }); } catch (e) {} }
+    this.online = false;
+    UIManager.show('scrMenu'); refreshNetStatus();
+    localStorage.setItem('nr_name', this.playerName());
+    postToParent('menu', {});
+  },
+  drive(dt) {
+    const inp = InputManager.axis();
+    const MAX_FWD = 46, MAX_REV = -14;
+    const boosting = inp.boost && this.boost > 0.02 && inp.throttle > 0;
+    if (boosting) this.boost = Math.max(0, this.boost - dt * 0.35); else this.boost = Math.min(1, this.boost + dt * 0.1);
+    const accel = boosting ? 34 : 22;
+    Player.speed += inp.throttle * accel * dt;
+    // friction / drag
+    Player.speed -= Player.speed * (inp.throttle === 0 ? 1.4 : 0.35) * dt;
+    if (inp.throttle === 0 && Math.abs(Player.speed) < 0.4) Player.speed = 0;
+    Player.speed = clamp(Player.speed, MAX_REV, boosting ? 62 : MAX_FWD);
+    // steering scaled by speed (less twitchy when fast)
+    const spd01 = clamp(Math.abs(Player.speed) / MAX_FWD, 0, 1);
+    const turnRate = 1.9 * (0.35 + 0.65 * Math.min(1, Math.abs(Player.speed) / 8));
+    if (Math.abs(Player.speed) > 0.15) {
+      Player.heading += inp.steer * turnRate * dt * (Player.speed >= 0 ? 1 : -1) * (boosting ? 0.85 : 1);
+    }
+    Player.steerVis = lerp(Player.steerVis, inp.steer, 1 - Math.pow(0.0001, dt));
+    // jump + gravity
+    if (inp.jump && Player.grounded) { Player.velY = 8.5; Player.grounded = false; AudioManager.jump(); }
+    // ramps launch
+    if (Player.grounded && Math.abs(Player.speed) > 12) {
+      for (const r of SceneManager.ramps) {
+        const dx = Player.pos.x - r.x, dz = Player.pos.z - r.z;
+        if (dx * dx + dz * dz < r.r * r.r) {
+          const fx = Math.sin(Player.heading), fz = Math.cos(Player.heading);
+          const rx = Math.sin(r.ry), rz = Math.cos(r.ry);
+          if (fx * rx + fz * rz > 0.35) { Player.velY = 11 + Math.abs(Player.speed) * 0.16; Player.grounded = false; UIManager.centerMsg('🚀 Airtime!', 1000); this.score += 150; AudioManager.jump(); break; }
+        }
+      }
+    }
+    if (!Player.grounded) {
+      Player.velY -= 24 * dt;
+      Player.pos.y += Player.velY * dt;
+      if (Player.pos.y <= 0) {
+        Player.pos.y = 0;
+        if (Player.velY < -14) { this.damage(6, 'Hard landing!'); }
+        Player.velY = 0; Player.grounded = true; AudioManager.tone(180, 0.12, 'sine', 0.12);
+      }
+    }
+    const fx = Math.sin(Player.heading), fz = Math.cos(Player.heading);
+    Player.pos.x += fx * Player.speed * dt;
+    Player.pos.z += fz * Player.speed * dt;
+    // world bounds (neon walls)
+    const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+    let hitWall = false;
+    if (Math.abs(Player.pos.x) > W) { Player.pos.x = Math.sign(Player.pos.x) * W; hitWall = true; }
+    if (Math.abs(Player.pos.z) > H) { Player.pos.z = Math.sign(Player.pos.z) * H; hitWall = true; }
+    if (hitWall && Math.abs(Player.speed) > 6) { this.crash(10 + Math.abs(Player.speed) * 0.3); Player.speed *= -0.25; }
+    // building / prop collisions
+    this._crashCd -= dt;
+    const box = { x: Player.pos.x, z: Player.pos.z };
+    Physics.collideCircle(box, Player.radius, SceneManager.colliders, c => {
+      if (Math.abs(Player.speed) > 5 && this._crashCd <= 0) { this.crash(c.soft ? 4 : 12); this._crashCd = 0.6; Player.speed *= c.soft ? 0.75 : 0.3; }
+    });
+    Player.pos.x = box.x; Player.pos.z = box.z;
+    // traffic bots
+    const bc = { x: Player.pos.x, z: Player.pos.z };
+    Physics.collideCircle(bc, Player.radius, Bots.colliders(), () => {
+      if (Math.abs(Player.speed) > 4 && this._crashCd <= 0) { this.crash(16); this._crashCd = 0.8; Player.speed *= -0.2; }
+    });
+    Player.pos.x = bc.x; Player.pos.z = bc.z;
+    Player.syncMesh(dt);
+    // score by distance + speed bonus
+    this.score += Math.abs(Player.speed) * dt * 1.5 + (boosting ? dt * 30 : 0);
+    this.runTime += dt;
+    if (this.mode === 'trial') {
+      this.timeLeft -= dt;
+      UIManager.setHud(this.score, this.coins, Player.speed * 2.4, this.health, this.timeLeft, this.mode, this.boost);
+      if (this.timeLeft <= 0) this.endRun('Time Trial finished.');
+    } else {
+      UIManager.setHud(this.score, this.coins, Player.speed * 2.4, this.health, 0, this.mode, this.boost);
+    }
+    AudioManager.setEngine(clamp(Math.abs(Player.speed) / 55, 0, 1), true);
+    Pickups.update(dt, Player.pos,
+      c => { this.coins++; this.score += 100; AudioManager.coin(); Particles.burst(c.mesh.position, 0xffc933); UIManager.centerMsg('🪙 +100', 700); },
+      r => { this.health = Math.min(100, this.health + 35); AudioManager.tone(520, 0.2, 'triangle', 0.16, 780); Particles.burst(r.mesh.position, 0x2fe37c); UIManager.centerMsg('🔧 +35 health', 900); }
+    );
+    if (this.online) MultiplayerManager.tick(dt, Player);
+    else MultiplayerManager.remotes.size && MultiplayerManager.tick(dt, Player); // keep rendering any leftover remotes cleared on quit
+  },
+  damage(amount, msg) {
+    this.health = Math.max(0, this.health - amount);
+    AudioManager.crash();
+    if (msg) UIManager.centerMsg(msg, 1000);
+    postToParent('health', { health: this.health });
+    if (this.health <= 0) this.endRun('Your car was wrecked.');
+  },
+  crash(amount) {
+    this.damage(Math.round(amount), '💥 Crash! -' + Math.round(amount));
+    Particles.burst(Player.pos, 0xff8a3d);
+    if (navigator.vibrate) navigator.vibrate(120);
+  }
+};
+
+/* ---------------- Minimap ---------------- */
+function drawMinimap() {
+  if (!Game.settings.minimap) return;
+  const cv = $('minimap'), g = cv.getContext('2d');
+  const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+  const mx = x => (x + W) / (2 * W) * cv.width, mz = z => (z + H) / (2 * H) * cv.height;
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.strokeStyle = 'rgba(56,225,255,.7)'; g.lineWidth = 2;
+  g.strokeRect(mx(-W), mz(-H), mx(W) - mx(-W), mz(H) - mz(-H));
+  g.strokeStyle = 'rgba(255,255,255,.18)';
+  g.strokeRect(mx(-CONFIG.WORLD.roadHalfW - 4), mz(-CONFIG.WORLD.roadHalfW - 4), mx(CONFIG.WORLD.roadHalfW + 4) - mx(-CONFIG.WORLD.roadHalfW - 4), mz(CONFIG.WORLD.roadHalfW + 4) - mz(-CONFIG.WORLD.roadHalfW - 4));
+  g.fillStyle = '#FFC933';
+  Pickups.coins.forEach(c => { if (c.active) { g.beginPath(); g.arc(mx(c.x), mz(c.z), 2, 0, TAU); g.fill(); } });
+  g.fillStyle = '#FF4D9D';
+  Bots.list.forEach(b => { g.beginPath(); g.arc(mx(b.mesh.position.x), mz(b.mesh.position.z), 3, 0, TAU); g.fill(); });
+  // player arrow
+  const px = mx(Player.pos.x), py = mz(Player.pos.z);
+  g.save(); g.translate(px, py); g.rotate(-Player.heading);
+  g.fillStyle = '#38E1FF'; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 6); g.lineTo(-5, 6); g.closePath(); g.fill(); g.restore();
+}
+/* ---------------- Parent-window (iframe) messaging ---------------- */
+function postToParent(type, data) {
+  try {
+    const origin = document.referrer ? new URL(document.referrer).origin : '*';
+    if (window.parent && window.parent !== window) window.parent.postMessage(Object.assign({ source: 'neon-rush-3d', type }, data || {}), origin);
+  } catch (e) { /* cross-origin restrictions: ignore */ }
+}
+window.addEventListener('message', ev => {
+  const d = ev.data || {};
+  if (d.source !== 'neon-rush-3d-host') return;
+  if (d.type === 'start') Game.startRun(false);
+  else if (d.type === 'pause') Game.togglePause();
+  else if (d.type === 'restart') Game.startRun(Game.online);
+  else if (d.type === 'setMuted') { Game.settings.muted = !!d.muted; AudioManager.setMuted(Game.settings.muted); $('setMute').checked = Game.settings.muted; }
+  else if (d.type === 'focus') $('gameCanvas').focus && $('gameCanvas').focus();
+});
+
+/* ---------------- Boot + bindings ---------------- */
+function bindUI() {
+  const click = (id, fn) => $(id).addEventListener('click', () => { AudioManager.init(); AudioManager.click(); fn(); });
+  click('btnPlayOffline', () => {
+    localStorage.setItem('nr_name', Game.playerName());
+    MultiplayerManager.disconnect(); Game.startRun(false);
+  });
+  click('btnOnline', () => {
+    UIManager.show('scrMatch'); Game.state = 'menu';
+    MatchmakingManager.setStatus(MultiplayerManager.configured() ? 'Press Quick Match to connect.' : 'No server configured — running offline mode is ready below.');
+    if (!MultiplayerManager.configured()) $('mmStatus').innerHTML = 'No multiplayer server configured. Run the included <b>server.js</b>, set <b>SERVER_URL</b> (top of this file) or Settings → Server URL, then Play Online will connect for real.';
+  });
+  click('btnHow', () => UIManager.show('scrHow'));
+  click('btnSettings', () => UIManager.show('scrSettings'));
+  click('btnBest', () => { UIManager.renderBest(); UIManager.show('scrBest'); });
+  click('btnClearBest', () => { localStorage.removeItem('nr_best'); UIManager.renderBest(); });
+  click('btnSaveSettings', () => {
+    Game.settings.quality = $('setQuality').value;
+    Game.settingsCam = $('setCam').value; CameraController.mode = Game.settingsCam;
+    Game.settings.volume = $('setVol').value / 100;
+    Game.settings.muted = $('setMute').checked;
+    Game.settings.minimap = $('setMinimap').checked;
+    const srv = $('setServer').value.trim();
+    CONFIG.SERVER_URL = srv; try { localStorage.setItem('nr_server', srv); } catch (e) {}
+    Game.applySettings(); refreshNetStatus(); UIManager.show('scrMenu'); UIManager.centerMsg('⚙️ Saved', 900);
+  });
+  $('setVol').addEventListener('input', e => { $('volVal').textContent = e.target.value + '%'; });
+  $('setCam').addEventListener('change', e => { CameraController.mode = e.target.value; Game.settingsCam = e.target.value; });
+  document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => { AudioManager.click(); UIManager.show('scrMenu'); }));
+  // matchmaking
+  click('btnQuick', () => MatchmakingManager.quickMatch());
+  click('btnCreateRoom', () => MatchmakingManager.createRoom());
+  click('btnJoinRoom', () => MatchmakingManager.joinRoom($('roomCodeInput').value));
+  click('btnMmCancel', () => MatchmakingManager.cancel('Matchmaking cancelled.'));
+  click('btnReady', () => {
+    const btn = $('btnReady'); const nowReady = btn.dataset.ready !== '1';
+    btn.dataset.ready = nowReady ? '1' : '0';
+    btn.textContent = nowReady ? '⏳ Ready — tap to unready' : '✅ Ready';
+    MultiplayerManager.send({ type: 'ready', ready: nowReady });
+  });
+  click('btnLeaveLobby', () => { $('btnReady').dataset.ready = '0'; $('btnReady').textContent = '✅ Ready'; MatchmakingManager.leaveLobby(); });
+  // pause / hud
+  click('btnPause', () => Game.togglePause());
+  click('btnResume', () => Game.togglePause());
+  click('btnRestart', () => Game.startRun(Game.online));
+  click('btnQuit', () => Game.quitToMenu());
+  click('btnAgain', () => Game.startRun(Game.online));
+  click('btnOverMenu', () => Game.quitToMenu());
+  click('btnCam', () => Game.cycleCamera());
+  click('btnSound', () => { Game.settings.muted = !Game.settings.muted; AudioManager.setMuted(Game.settings.muted); $('setMute').checked = Game.settings.muted; Game.applySettings(); });
+  click('btnScores', () => {
+    if (Game.online) {
+      const rows = MultiplayerManager.scoreboardPlayers(Game.score, Game.coins);
+      UIManager.centerMsg('🏆 ' + rows.map(r => r.name.split(' ')[0] + ' ' + Math.floor(r.score)).join(' · '), 2600);
+    } else UIManager.centerMsg('🏆 Score ' + Math.floor(Game.score), 1400);
+  });
+  click('btnFull', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => showError('Fullscreen was blocked by the browser/host page — try the browser fullscreen button.'));
+  });
+  // multiplayer callbacks
+  MultiplayerManager.onPlayers = players => UIManager.renderLobby(players, MultiplayerManager.id);
+  MultiplayerManager.onError = msg => { MatchmakingManager.setStatus(msg, true); UIManager.centerMsg('⚠️ ' + msg, 2200); };
+  MultiplayerManager.onConnect = () => refreshNetStatus();
+  MultiplayerManager.onDisconnect = () => {
+    refreshNetStatus();
+    if (Game.state === 'playing' && Game.online) { UIManager.centerMsg('🔌 Server disconnected — continuing offline', 2600); Game.online = false; }
+    else if (Game.state === 'lobby') { MatchmakingManager.cancel('Disconnected from server.', true); }
+  };
+  MultiplayerManager.onMatchStart = m => {
+    clearTimeout(MatchmakingManager._timeout);
+    Game.state = 'menu'; // startRun sets countdown
+    Game.startRun(true);
+    UIManager.centerMsg('Match started — good luck! 🏁', 1600);
+  };
+  window.addEventListener('offline', () => UIManager.centerMsg('🔌 You are offline — online play unavailable', 2400));
+  window.addEventListener('online', () => refreshNetStatus());
+}
+
+function boot() {
+  const loadingTxt = $('loadingTxt');
+  try {
+    loadingTxt.textContent = 'Building the neon city…';
+    // restore prefs
+    const savedName = localStorage.getItem('nr_name'); if (savedName) $('playerName').value = savedName;
+    $('setServer').value = CONFIG.SERVER_URL || '';
+    const canvas = $('gameCanvas');
+    SceneManager.init(canvas);
+    Player.mesh = buildCar(CONFIG.COLORS.player);
+    SceneManager.scene.add(Player.mesh);
+    Player.reset();
+    Pickups.init(SceneManager.scene);
+    Bots.init(SceneManager.scene);
+    Particles.init(SceneManager.scene);
+    MultiplayerManager.init(SceneManager.scene);
+    InputManager.init();
+    bindUI();
+    Game.applySettings();
+    CameraController.pos.set(Player.pos.x, 7, Player.pos.z + 18);
+    Game.state = 'menu';
+    $('loading').classList.add('hidden');
+    UIManager.show('scrMenu');
+    refreshNetStatus();
+    postToParent('ready', { version: 1 });
+    requestAnimationFrame(loop);
+  } catch (e) {
+    loadingTxt.textContent = 'Could not start the game.';
+    showError('⚠️ ' + (e && e.message ? e.message : 'WebGL is unavailable in this browser. Try a recent Chrome/Edge/Firefox/Safari with hardware acceleration on.'));
+    console.error(e);
+  }
+}
+let lastT = performance.now();
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = clamp((now - lastT) / 1000, 0, 0.05); lastT = now;
+  const t = now / 1000;
+  if (Game.state === 'playing') {
+    Game.drive(dt);
+    Bots.update(dt, t);
+    Particles.update(dt);
+    CameraController.update(dt, Player.pos, Player.heading, clamp(Math.abs(Player.speed) / 46, 0, 1));
+    drawMinimap();
+  } else if (Game.state === 'menu' || Game.state === 'lobby') {
+    // attract mode: slow orbit around the parked car
+    Player.syncMesh(0);
+    const a = t * 0.25;
+    SceneManager.camera.position.set(Player.pos.x + Math.sin(a) * 16, 5.5, Player.pos.z + Math.cos(a) * 16);
+    SceneManager.camera.lookAt(Player.pos.x, 1.2, Player.pos.z);
+    Bots.update(dt, t);
+    Particles.update(dt);
+    if (MultiplayerManager.connected) MultiplayerManager.tick(dt, Player);
+  } else {
+    Particles.update(dt);
+    if (Game.state === 'paused') { /* frozen world, still render last frame state */ }
+  }
+  SceneManager.renderer.render(SceneManager.scene, SceneManager.camera);
+}
+if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
+else document.addEventListener('DOMContentLoaded', boot);
+
+</script>
+</body>
+</html>
