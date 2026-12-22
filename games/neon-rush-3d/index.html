@@ -112,6 +112,9 @@ body.touch #touchUI{display:block}
 @keyframes load{from{transform:translateX(-60%)}to{transform:translateX(220%)}}
 #errorBox{position:fixed;inset:auto 12px 12px 12px;z-index:90;background:#3A1220;border:1px solid #FF5964;color:#FFE3E6;border-radius:16px;padding:14px 18px;font-size:14px;line-height:1.5}
 .footer-note{position:fixed;right:12px;bottom:12px;z-index:15;font-size:11px;color:rgba(238,246,255,.5);pointer-events:none}
+#dmgFlash{position:fixed;inset:0;z-index:25;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:inset 0 0 120px 40px rgba(255,45,60,.55)}
+#dmgFlash.hit{opacity:1;transition:opacity .03s}
+#vig{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(2,6,16,.5) 100%)}
 @media (max-width:640px){
   .hud-box{min-width:92px;padding:8px 12px}.hud-box .v{font-size:19px}
   #timerBox{font-size:20px;min-width:86px}
@@ -282,6 +285,8 @@ body.touch #touchUI{display:block}
 </div></section>
 
 <div class="footer-note">Neon Rush 3D · by Krishna Dua</div>
+<div id="vig" aria-hidden="true"></div>
+<div id="dmgFlash" aria-hidden="true"></div>
 <div id="errorBox" class="hidden" role="alert"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -492,6 +497,8 @@ const SceneManager = {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.outputEncoding = THREE.sRGBEncoding;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.18;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x070b16);
     this.scene.fog = new THREE.Fog(0x0a1020, 60, 220);
@@ -499,7 +506,7 @@ const SceneManager = {
     this.scene.add(new THREE.AmbientLight(0x8899bb, 0.38));
     const sun = new THREE.DirectionalLight(0xbfd9ff, 0.72);
     sun.position.set(40, 70, 30); sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
+    sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.camera.left = -90; sun.shadow.camera.right = 90; sun.shadow.camera.top = 90; sun.shadow.camera.bottom = -90;
     this.scene.add(sun); this.sun = sun;
     const hemi = new THREE.HemisphereLight(0x3a5a8a, 0x1a1428, 0.32); this.scene.add(hemi);
@@ -519,11 +526,21 @@ const SceneManager = {
   },
   buildWorld() {
     const W = CONFIG.WORLD.blockX, H = CONFIG.WORLD.blockZ;
+    // gradient sky dome (night → neon horizon)
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: new THREE.Color(0x030612) }, mid: { value: new THREE.Color(0x14275e) }, bot: { value: new THREE.Color(0x4a1e52) } },
+      vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 bot; varying vec3 vP; void main(){ float h = normalize(vP).y; vec3 c = h > 0.12 ? mix(mid, top, smoothstep(0.12, 0.65, h)) : mix(bot, mid, smoothstep(-0.08, 0.12, h)); gl_FragColor = vec4(c, 1.0); }'
+    });
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 24, 16), skyMat);
+    this.scene.add(sky); this.sky = sky;
     // ground / city base
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), this.mat(0x10182a, { roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06; ground.receiveShadow = true; this.scene.add(ground);
-    // outer drivable block: dark asphalt with neon edge
-    const block = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 24, H * 2 + 24), this.mat(0x1b2438, { roughness: 0.95 }));
+    // outer drivable block: textured asphalt with neon edge
+    const roadTex = this.makeRoadTexture();
+    const block = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 24, H * 2 + 24), new THREE.MeshStandardMaterial({ map: roadTex, color: 0x8fa3c8, roughness: 0.92, metalness: 0.05 }));
     block.rotation.x = -Math.PI / 2; block.position.y = 0.001; block.receiveShadow = true; this.scene.add(block);
     // centre ring road markings: lane dashes along a rectangle loop
     const dashGeo = new THREE.BoxGeometry(3, 0.04, 0.35);
@@ -540,11 +557,18 @@ const SceneManager = {
     const bMats = [0x2a3550, 0x22304a, 0x322a4a, 0x1e3a44].map(c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, emissive: 0xffca7a, emissiveMap: winTex, emissiveIntensity: 0.55 }));
     const bGeo = new THREE.BoxGeometry(1, 1, 1);
     this.colliders = [];
+    const neonMats = [0x38e1ff, 0xff4d9d, 0xb6ff4d, 0xffb84d].map(c => new THREE.MeshBasicMaterial({ color: c }));
     const putBuilding = (x, z) => {
       const h = rand(12, 42), w = rand(9, 18), d = rand(9, 18);
       const b = new THREE.Mesh(bGeo, bMats[Math.floor(Math.random() * bMats.length)]);
       b.scale.set(w, h, d); b.position.set(x, h / 2, z); b.castShadow = true; b.receiveShadow = true;
       this.scene.add(b); this.colliders.push({ x, z, r: Math.max(w, d) * 0.62 });
+      // neon rooftop sign strip (fake-bloom glow plane) on some buildings
+      if (Math.random() > 0.62) {
+        const sign = new THREE.Mesh(new THREE.BoxGeometry(w * 0.9, 0.7, 0.3), neonMats[Math.floor(Math.random() * neonMats.length)]);
+        sign.position.set(x, h + 0.45, z); sign.rotation.y = rand(0, TAU);
+        this.scene.add(sign); this.neonSigns = this.neonSigns || []; this.neonSigns.push(sign);
+      }
     };
     for (let i = 0; i < 90; i++) {
       let x = rand(-260, 260), z = rand(-260, 260);
@@ -589,6 +613,21 @@ const SceneManager = {
     const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 20, 16), new THREE.MeshBasicMaterial({ color: 0xdfeaff }));
     moon.position.set(-140, 110, -220); this.scene.add(moon);
   },
+  makeRoadTexture() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#232c42'; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.16)';
+      g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+    g.strokeStyle = 'rgba(56,225,255,0.5)'; g.lineWidth = 5; g.strokeRect(4, 4, 504, 504);
+    g.strokeStyle = 'rgba(255,255,255,0.07)'; g.lineWidth = 2; g.strokeRect(10, 10, 492, 492);
+    const t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10);
+    t.encoding = THREE.sRGBEncoding;
+    return t;
+  },
   makeWindowTexture() {
     const c = document.createElement('canvas'); c.width = 128; c.height = 256;
     const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 128, 256);
@@ -613,10 +652,10 @@ function carGeos() {
   }
   return carGeoCache;
 }
-function buildCar(colorHex, nameLabel) {
+function buildCar(colorHex, nameLabel, isPlayer) {
   const g = carGeos();
   const car = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.32, metalness: 0.55 });
+  const paint = new THREE.MeshPhysicalMaterial({ color: colorHex, roughness: 0.28, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.12 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x141a24, roughness: 0.65, metalness: 0.3 });
   const glass = new THREE.MeshStandardMaterial({ color: 0x9be9ff, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.75 });
   const body = new THREE.Mesh(g.body, paint); body.position.y = 0.62; body.castShadow = true; car.add(body);
@@ -650,6 +689,21 @@ function buildCar(colorHex, nameLabel) {
   const hl = new THREE.MeshBasicMaterial({ color: 0xfff2b8 }), tl = new THREE.MeshBasicMaterial({ color: 0xff3344 });
   [-0.62, 0.62].forEach(x => { const h = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), hl); h.position.set(x, 0.62, 2.82); car.add(h); });
   [-0.62, 0.62].forEach(x => { const t = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.08), tl); t.position.set(x, 0.68, -2.17); car.add(t); });
+  // fake headlight beams (additive cones, no extra lights)
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  [-0.62, 0.62].forEach(x => {
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(1.15, 11, 14, 1, true), beamMat);
+    beam.position.set(x, 0.55, 8.2); beam.rotation.x = -Math.PI / 2 + 0.06;
+    car.add(beam);
+  });
+  // real spotlight for the player car only (1 light, GTA-style road pool)
+  if (isPlayer) {
+    const spot = new THREE.SpotLight(0xffe2a8, 1.6, 55, 0.5, 0.55, 1.2);
+    spot.position.set(0, 1.1, 2.4);
+    spot.target.position.set(0, 0, 26);
+    car.add(spot); car.add(spot.target);
+    car.userData.spot = spot;
+  }
   // underglow
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 5.1), new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.3, depthWrite: false }));
   glow.rotation.x = -Math.PI / 2; glow.position.y = 0.05; car.add(glow);
@@ -747,6 +801,9 @@ const CameraController = {
     // keep camera above ground
     if (this._v2.y < 1.2) this._v2.y = 1.2;
     cam.position.lerp(this._v2, 1 - Math.pow(0.0005, dt));
+    // FOV kick at speed / boost (GTA-style sense of speed, chase cam only)
+    const targetFov = 62 + speed01 * 7 + (Game.boosting ? 7 : 0);
+    if (Math.abs(cam.fov - targetFov) > 0.05) { cam.fov = lerp(cam.fov, targetFov, 1 - Math.pow(0.001, dt)); cam.updateProjectionMatrix(); }
     this.look.lerp(this._v1.set(carPos.x + Math.sin(heading) * 4 * speed01, carPos.y + 1.4, carPos.z + Math.cos(heading) * 4 * speed01), 1 - Math.pow(0.0001, dt));
     cam.lookAt(this.look);
   }
@@ -870,7 +927,7 @@ const Particles = {
     this.geo = new THREE.BufferGeometry();
     this.mat = new THREE.PointsMaterial({ color: 0xffc933, size: 0.35, transparent: true, opacity: 0.95, depthWrite: false });
   },
-  burst(pos, color) {
+  burst(pos, color, size) {
     const n = 26, arr = new Float32Array(n * 3), vel = [];
     for (let i = 0; i < n; i++) {
       arr[i * 3] = pos.x; arr[i * 3 + 1] = pos.y + 1; arr[i * 3 + 2] = pos.z;
@@ -878,7 +935,7 @@ const Particles = {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const mat = this.mat.clone(); mat.color = new THREE.Color(color || 0xffc933);
+    const mat = this.mat.clone(); mat.color = new THREE.Color(color || 0xffc933); mat.size = size || 0.35;
     const pts = new THREE.Points(geo, mat);
     this.scene.add(pts);
     this.bursts.push({ pts, vel, life: 0.7 });
@@ -1100,6 +1157,7 @@ const Game = {
     SceneManager.renderer.setPixelRatio(pr);
     SceneManager.renderer.shadowMap.enabled = q !== 'low';
     if (SceneManager.sun) SceneManager.sun.castShadow = q === 'high';
+    if (Player.mesh && Player.mesh.userData.spot) Player.mesh.userData.spot.visible = q !== 'low';
     AudioManager.setVolume(this.settings.volume);
     AudioManager.setMuted(this.settings.muted);
     $('minimap').style.display = this.settings.minimap ? '' : 'none';
@@ -1186,6 +1244,7 @@ const Game = {
     const inp = InputManager.axis();
     const MAX_FWD = 46, MAX_REV = -14;
     const boosting = inp.boost && this.boost > 0.02 && inp.throttle > 0;
+    this.boosting = boosting;
     if (boosting) this.boost = Math.max(0, this.boost - dt * 0.35); else this.boost = Math.min(1, this.boost + dt * 0.1);
     const accel = boosting ? 34 : 22;
     Player.speed += inp.throttle * accel * dt;
@@ -1256,6 +1315,13 @@ const Game = {
       UIManager.setHud(this.score, this.coins, Player.speed * 2.4, this.health, 0, this.mode, this.boost);
     }
     AudioManager.setEngine(clamp(Math.abs(Player.speed) / 55, 0, 1), true);
+    // exhaust puffs while accelerating (pooled bursts, throttled)
+    this._exhT = (this._exhT || 0) + dt;
+    if (inp.throttle > 0 && this._exhT > 0.16) {
+      this._exhT = 0;
+      const bx = Player.pos.x - Math.sin(Player.heading) * 2.4, bz = Player.pos.z - Math.cos(Player.heading) * 2.4;
+      Particles.burst({ x: bx, y: 0.15, z: bz }, boosting ? 0x38e1ff : 0x7e93ad, boosting ? 0.16 : 0.11);
+    }
     Pickups.update(dt, Player.pos,
       c => { this.coins++; this.score += 100; AudioManager.coin(); Particles.burst(c.mesh.position, 0xffc933); UIManager.centerMsg('🪙 +100', 700); },
       r => { this.health = Math.min(100, this.health + 35); AudioManager.tone(520, 0.2, 'triangle', 0.16, 780); Particles.burst(r.mesh.position, 0x2fe37c); UIManager.centerMsg('🔧 +35 health', 900); }
@@ -1266,6 +1332,7 @@ const Game = {
   damage(amount, msg) {
     this.health = Math.max(0, this.health - amount);
     AudioManager.crash();
+    const df = $('dmgFlash'); if (df) { df.classList.add('hit'); setTimeout(() => df.classList.remove('hit'), 160); }
     if (msg) UIManager.centerMsg(msg, 1000);
     postToParent('health', { health: this.health });
     if (this.health <= 0) this.endRun('Your car was wrecked.');
@@ -1273,7 +1340,7 @@ const Game = {
   crash(amount) {
     this.damage(Math.round(amount), '💥 Crash! -' + Math.round(amount));
     Particles.burst(Player.pos, 0xff8a3d);
-    if (navigator.vibrate) navigator.vibrate(120);
+    if (navigator.vibrate && this.isTouchDevice) { try { navigator.vibrate(120); } catch (e) {} }
   }
 };
 
@@ -1403,7 +1470,7 @@ function boot() {
     $('setServer').value = CONFIG.SERVER_URL || '';
     const canvas = $('gameCanvas');
     SceneManager.init(canvas);
-    Player.mesh = buildCar(CONFIG.COLORS.player);
+    Player.mesh = buildCar(CONFIG.COLORS.player, null, true);
     SceneManager.scene.add(Player.mesh);
     Player.reset();
     Pickups.init(SceneManager.scene);
