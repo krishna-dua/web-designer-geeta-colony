@@ -2,3 +2,5 @@
 Thumbs.db
 *.log
 .vscode/
+# Games are a separate project — never push them in this web-design repo
+games/
