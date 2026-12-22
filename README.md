@@ -1,60 +1,63 @@
-# Krishna Dua — Web Designer, Geeta Colony Delhi (client website)
+# Web Designer in Geeta Colony, Delhi — Krishna Dua
 
-One-page website for local businesses in **Geeta Colony, Delhi 110031 & 110051**:
-SEO-ready, mobile-first, with a Three.js hero, 3D CSS mockup, coding/AI typing
-effect, pricing, FAQ and an email enquiry form.
+Fast, SEO-ready, mobile-first websites for local businesses in **Geeta Colony, Delhi (110031 & 110051)** — cafés, salons, clinics, gyms, boutiques, schools and shops.
 
-- **Designer:** Krishna Dua — Software Engineer, Golden Tree Garments (Delhi)
-- **Email:** software.developer.krishna@gmail.com
-- **LinkedIn:** https://www.linkedin.com/in/krishna-dua-807771267/
-- **Portfolio:** https://krishna-dua.github.io/krishna-dua-portfolio/
+**🌐 Live website:** https://krishna-dua.github.io/web-designer-geeta-colony/
 
-## Files
+**Get in touch:** [software.developer.krishna@gmail.com](mailto:software.developer.krishna@gmail.com) · [Message on LinkedIn](https://www.linkedin.com/in/krishna-dua-807771267/) · [Portfolio](https://krishna-dua.github.io/krishna-dua-portfolio/)
+
+---
+
+## What this site does
+
+A one-page website built to turn Google searches into customers:
+
+- **Three.js 3D hero** — particle field + wireframe shapes with mouse parallax (lightweight: pauses off-screen, reduced on mobile, off for reduced-motion users)
+- **3D CSS browser mockup** with a live **coding/AI typing effect**
+- **SEO built in** — keyword title & meta, Open Graph/Twitter cards, JSON-LD structured data, geo tags, `robots.txt`, `sitemap.xml`
+- **Three concept designs** (Café · Salon · Clinic) business owners can pick from
+- **Clear pricing** — one-page ₹4,999 · business website ₹9,999 · custom software on request (domain/server charges discussed upfront)
+- **Email enquiry form** — opens the visitor’s email app pre-filled; no WhatsApp, no backend needed
+- Fully **responsive** at every screen size, dark theme throughout
+
+## Tech
+
+Plain **HTML · CSS · JavaScript + Three.js** (no build step, no framework lock-in).
+All asset paths are relative (`assets/…`, `styles.css`, `script.js`), so it works
+from any folder or sub-path — GitHub Pages, Netlify, any host.
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | The page (SEO meta + JSON-LD structured data included) |
-| `styles.css` | All styling, 3D UI, responsive breakpoints |
+| `index.html` | Page content, SEO meta, JSON-LD schema |
+| `styles.css` | Design system, 3D UI, responsive breakpoints |
 | `script.js` | Menu, scroll reveals, hero tilt, typewriter, Three.js scene, email form |
 | `assets/` | Images (café, salon, clinic, profile photo) |
-| `robots.txt` / `sitemap.xml` | SEO files — replace `YOUR-DOMAIN` after deploying |
-| `manifest.webmanifest` | PWA/install metadata |
+| `robots.txt` / `sitemap.xml` | Search-engine files |
 
-All asset paths are **relative** (`assets/…`, `styles.css`, `script.js`), so the
-site works from any folder or sub-path (GitHub Pages, Netlify, any host).
-
-## Run locally
+## Run it locally
 
 ```bash
-python -m http.server 8137   # from this folder
-# open http://127.0.0.1:8137
+cd website
+python -m http.server 8000
+# open http://localhost:8000
 ```
 
-Or just open `index.html` in a browser (CDN fonts/Three.js need internet).
+Or simply open `index.html` in a browser (Google Fonts + Three.js load from CDN, so internet is needed).
 
-## Deploy to GitHub Pages
+## About the designer
 
-1. Push this folder to a GitHub repo (root of repo = this folder).
-2. Repo **Settings → Pages → Build and deployment → Deploy from a branch**,
-   branch `main`, folder **`/ (root)`**.
-3. Site goes live at `https://YOUR-USERNAME.github.io/REPO-NAME/`.
+**Krishna Dua** — Software Engineer at Golden Tree Garments, Delhi. Builder of a
+production ERP used daily by a real business (150+ features), e-commerce, AI
+automation and analytics systems. When you hire this site, you work directly
+with the person who designs, codes and launches it — no middlemen.
 
-## After deploying (SEO checklist)
+- LinkedIn: https://www.linkedin.com/in/krishna-dua-807771267/
+- Portfolio: https://krishna-dua.github.io/krishna-dua-portfolio/
+- GitHub: https://github.com/krishna-dua
 
-1. Replace `YOUR-DOMAIN` in `sitemap.xml` with your live URL, and uncomment
-   the `Sitemap:` line in `robots.txt`.
-2. Update `og:url` in `index.html` to your live URL.
-3. In Google Search Console: add the property, submit `sitemap.xml`.
-4. Link this site from your LinkedIn + portfolio, and add a Google Business
-   Profile for “web designer Geeta Colony”.
+## For the owner — remaining SEO steps
 
-## Push commands (after creating an empty GitHub repo)
-
-```bash
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
-git branch -M main
-git push -u origin main
-```
-
-> This folder is already a git repo with an initial commit — just add your
-> remote and push.
+- [ ] Enable **GitHub Pages** (Settings → Pages → Deploy from branch `main`, folder `/ (root)`)
+- [ ] Add the property in **Google Search Console**, submit `sitemap.xml`
+- [ ] Create a **Google Business Profile** (“web designer Geeta Colony”)
+- [ ] Link this site from LinkedIn + portfolio for backlinks

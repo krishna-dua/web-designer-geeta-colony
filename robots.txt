@@ -1,6 +1,5 @@
 # robots.txt — Krishna Dua, Web Designer (Geeta Colony, Delhi)
-# Replace the Sitemap URL below with your live domain after deploying (see README.md).
 User-agent: *
 Allow: /
 
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://krishna-dua.github.io/web-designer-geeta-colony/sitemap.xml
