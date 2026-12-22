@@ -55,9 +55,10 @@ with the person who designs, codes and launches it — no middlemen.
 - Portfolio: https://krishna-dua.github.io/krishna-dua-portfolio/
 - GitHub: https://github.com/krishna-dua
 
-## For the owner — remaining SEO steps
+## Get your website — it’s easy
 
-- [ ] Enable **GitHub Pages** (Settings → Pages → Deploy from branch `main`, folder `/ (root)`)
-- [ ] Add the property in **Google Search Console**, submit `sitemap.xml`
-- [ ] Create a **Google Business Profile** (“web designer Geeta Colony”)
-- [ ] Link this site from LinkedIn + portfolio for backlinks
+1. **Email or LinkedIn** — say hello at [software.developer.krishna@gmail.com](mailto:software.developer.krishna@gmail.com) or [message on LinkedIn](https://www.linkedin.com/in/krishna-dua-807771267/)
+2. **Share your details** — business name, services/menu, prices, photos, timings
+3. **Launch in about a week** — review a preview on your phone, then go live on your own domain
+
+**Pricing:** One-page website ₹4,999 · Business website (up to 5 pages) ₹9,999 · Online store / custom software on request. Domain & server charges are discussed upfront — no surprises, no lock-in.
